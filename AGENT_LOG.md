@@ -117,3 +117,11 @@
 - Kept on purpose: error messages, and the notices that say drive times are straight-line estimates or gas fell back to $3.50, because the spec requires the fallback to be visible.
 - Fixed: the tabs showed on the welcome screen because `.tabs` overrode `hidden`. Checked in the browser pane.
 - web 105/105, e2e 5/5, lint clean.
+
+## days and map combined, click to zoom (your request)
+- The map tab is gone. The days tab shows the day list with a sticky map beside it, or above it under 1200 px. Clicking a drive day zooms to that leg and highlights it (lime, the other legs dimmed). A stop day zooms to the stop. Clicking the same day again zooms back out. Changing the trip's places clears the selection.
+- To zoom to one leg, the route is split per leg. The server now returns `legMiles` from OSRM's legs, and `core/route.ts` cuts the line by each leg's share of the distance, so loops and out-and-backs split at the right place (nearest-point matching would cut a loop back at its start). Without road geometry, each leg is a straight segment. Tests first, seen failing: 1 server and 6 web (split by share, out-and-back loop, day -> leg or stop).
+- Renamed map helpers that Biome mistook for focused tests (`focus` -> `zoomTo`, `fit` -> `frame`).
+- Checked in the browser pane on the Pacific coast trip at 1440 and 900 px wide: day 9 highlights exactly pin 3 to pin 4, day 10 centers Redwood, and clicking again zooms out.
+- e2e: one run failed once in the add-stop test right after the change. It didn't reproduce in the next 9 full runs, and I didn't capture the error. Logged as an unexplained flake, not fixed.
+- web 111/111, server 48/48, e2e 5/5, lint clean.
