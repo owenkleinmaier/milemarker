@@ -1,0 +1,162 @@
+import asyncio
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from milemarker_server.cache import RateLimiter
+from milemarker_server.geocode import Geocoder
+from milemarker_server.main import Services, create_app
+from milemarker_server.models import Place, UpstreamError
+from milemarker_server.suggest import SuggestRequest, check_stops, propose_stops
+
+SEATTLE = Place(name="Seattle", lat=47.6038, lon=-122.33, state="WA")
+AUSTIN = Place(name="Austin", lat=30.2711, lon=-97.7437, state="TX")
+
+FIVE_PARKS = [
+    {"name": "Olympic National Park", "state": "WA", "days": 2, "reason": "rainforest"},
+    {"name": "Mount Rainier National Park", "state": "WA", "days": 1, "reason": "glaciers"},
+    {"name": "Crater Lake National Park", "state": "OR", "days": 1, "reason": "deep lake"},
+    {"name": "Redwood National Park", "state": "CA", "days": 2, "reason": "tall trees"},
+    {"name": "Yosemite National Park", "state": "CA", "days": 3, "reason": "granite"},
+]
+
+
+class FakeLLM:
+    def __init__(self, *answers: Any) -> None:
+        self.answers = list(answers)
+        self.prompts: list[str] = []
+
+    async def propose(self, prompt: str) -> Any:
+        self.prompts.append(prompt)
+        return self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+
+
+def request(**overrides: Any) -> SuggestRequest:
+    base: dict[str, Any] = {
+        "interests": "national parks, big trees",
+        "start": SEATTLE,
+        "end": AUSTIN,
+        "startDate": "2027-06-01",
+        "endDate": "2027-06-21",
+        "maxDriveHoursPerDay": 8,
+    }
+    return SuggestRequest(**{**base, **overrides})
+
+
+@pytest.fixture
+def geocoder(http, clock) -> Geocoder:
+    return Geocoder(http, "milemarker-test/0.1", RateLimiter(1.0, clock=clock, sleep=clock.sleep))
+
+
+def run_check(stops: list[dict[str, Any]], geocoder: Geocoder, req: SuggestRequest | None = None):
+    proposal = asyncio.run(propose_stops(FakeLLM({"stops": stops}), req or request()))
+    return asyncio.run(check_stops(proposal, req or request(), geocoder))
+
+
+def test_five_real_places_all_accepted(geocoder):
+    result = run_check(FIVE_PARKS, geocoder)
+    assert [s.name for s in result.accepted] == [p["name"] for p in FIVE_PARKS]
+    assert result.rejected == []
+    assert result.accepted[2].place.state == "OR"
+    assert result.accepted[0].reason == "rainforest"
+
+
+def test_made_up_park_is_not_found(geocoder):
+    stops = [
+        *FIVE_PARKS[:3],
+        {"name": "Crystal Dragon National Park", "state": "WY", "days": 1, "reason": "x"},
+    ]
+    result = run_check(stops, geocoder)
+    assert [(r.name, r.code) for r in result.rejected] == [
+        ("Crystal Dragon National Park", "not-found")
+    ]
+
+
+def test_banff_is_outside_us_by_state(geocoder):
+    stops = [
+        *FIVE_PARKS[:3],
+        {"name": "Banff National Park", "state": "Alberta", "days": 2, "reason": "x"},
+    ]
+    result = run_check(stops, geocoder)
+    assert [(r.name, r.code) for r in result.rejected] == [("Banff National Park", "outside-us")]
+
+
+def test_banff_is_outside_us_even_with_a_us_state(geocoder):
+    stops = [
+        *FIVE_PARKS[:3],
+        {"name": "Banff National Park", "state": "MT", "days": 2, "reason": "x"},
+    ]
+    result = run_check(stops, geocoder)
+    assert [(r.name, r.code) for r in result.rejected] == [("Banff National Park", "outside-us")]
+
+
+def test_far_stop_on_short_trip_is_too_far(geocoder):
+    req = request(end=SEATTLE, endDate="2027-06-04")
+    stops = [
+        *FIVE_PARKS[:2],
+        {"name": "Acadia National Park", "state": "ME", "days": 1, "reason": "x"},
+    ]
+    result = run_check(stops, geocoder, req)
+    rejected = {r.name: r for r in result.rejected}
+    assert rejected["Acadia National Park"].code == "too-far"
+    assert "1,760" in rejected["Acadia National Park"].why
+
+
+def test_duplicate_kept_once(geocoder):
+    stops = [*FIVE_PARKS[:3], {**FIVE_PARKS[0], "name": "olympic national park "}]
+    result = run_check(stops, geocoder)
+    assert len(result.accepted) == 3
+    assert [r.code for r in result.rejected] == ["duplicate"]
+
+
+def test_zero_days_is_rejected(geocoder):
+    result = run_check([*FIVE_PARKS[:3], {**FIVE_PARKS[4], "days": 0}], geocoder)
+    assert [r.code for r in result.rejected] == ["bad-days"]
+
+
+def test_malformed_answer_is_retried_once():
+    llm = FakeLLM({"stops": "nope"}, {"stops": FIVE_PARKS})
+    proposal = asyncio.run(propose_stops(llm, request()))
+    assert len(proposal.stops) == 5
+    assert len(llm.prompts) == 2
+    assert "invalid" in llm.prompts[1]
+
+
+def test_malformed_twice_is_a_clear_error():
+    llm = FakeLLM(None)
+    with pytest.raises(UpstreamError, match="malformed"):
+        asyncio.run(propose_stops(llm, request()))
+    assert len(llm.prompts) == 2
+
+
+def test_too_few_stops_counts_as_malformed():
+    with pytest.raises(UpstreamError):
+        asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:2]}), request()))
+
+
+def test_previous_round_is_in_the_prompt():
+    llm = FakeLLM({"stops": FIVE_PARKS})
+    previous = {"stops": FIVE_PARKS[:3], "problems": ["You reach Austin 2 days late."]}
+    asyncio.run(propose_stops(llm, request(previous=previous)))
+    assert "2 days late" in llm.prompts[0]
+    assert "Crater Lake National Park" in llm.prompts[0]
+
+
+def test_suggest_endpoint(geocoder):
+    client = TestClient(
+        create_app(Services(geocoder=geocoder, proposer=FakeLLM({"stops": FIVE_PARKS})))
+    )
+    body = request().model_dump(mode="json")
+    res = client.post("/api/suggest", json=body)
+    assert res.status_code == 200
+    data = res.json()
+    assert len(data["accepted"]) == 5
+    assert data["accepted"][0]["place"]["state"] == "WA"
+
+
+def test_suggest_endpoint_without_llm_key_is_clear_error(geocoder):
+    client = TestClient(create_app(Services(geocoder=geocoder, proposer=None)))
+    res = client.post("/api/suggest", json=request().model_dump(mode="json"))
+    assert res.status_code == 503
+    assert "ANTHROPIC_API_KEY" in res.json()["error"]
