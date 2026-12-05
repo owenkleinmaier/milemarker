@@ -22,6 +22,7 @@ export type SuggestResponse = { accepted: SuggestedStop[]; rejected: Rejection[]
 
 export type SuggestApiRequest = SuggestForm & {
   previous?: { stops: ProposedStop[]; problems: string[] };
+  existing?: { name: string; place: Place; days: number }[];
 };
 
 export type SuggestClient = (req: SuggestApiRequest) => Promise<SuggestResponse>;
