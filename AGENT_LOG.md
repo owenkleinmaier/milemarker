@@ -103,3 +103,11 @@
 - e2e: the suggest test now opens the modal (UI changed on request). Added saved trips (new -> trips -> open, then reload) and suggest a stop. These were written after the UI, not seen failing.
 - Checked in the browser pane against the real server: your old draft showed in trips, and suggest a stop with Haiku for "a hot spring in the desert southwest" returned Bishop, CA (still fits) and Ojo Caliente, NM (+1 day, still fits). Nothing was added to the trip.
 - web 102/102, server 47/47, e2e 5/5, lint clean.
+
+## icons, welcome screen, AI sparkle (your request)
+- Added dependency: `lucide` 1.88.0 (ISC), approved by you. `ui/icons.ts` wraps the 14 icons used: 1.75 stroke, 15 px, aria-hidden.
+- Icons on the header buttons, the four tabs, stop up/down/remove (each with an aria-label), trips delete, and modal close.
+- The sparkle (mustard) marks everything AI: "suggest a trip", "suggest a stop", both "suggest stops" buttons, the two AI dialog titles, and stops that came from a suggestion. Stops now carry `suggested: true`, kept through export and import (bad values rejected). 3 tests written first, seen failing.
+- Welcome screen replaces "Pick a start and an end to see a plan.": "where to?", a short how-to, "or let AI suggest a trip", and "open a saved trip" when there is one. Tabs stay hidden until there's a plan.
+- Checked in the browser pane: header, tabs, welcome, trips dialog, stop tools, suggest-a-stop dialog. The e2e test for adding a stop now also checks the AI mark is on the added stop only.
+- web 105/105, e2e 5/5, lint clean.
