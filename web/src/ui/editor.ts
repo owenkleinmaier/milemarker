@@ -6,6 +6,7 @@ import { type Draft, newId } from "./state.ts";
 export type EditorActions = {
   changed: () => void;
   restructured: () => void;
+  suggestStop: () => void;
 };
 
 type Attrs = Record<string, string | number>;
@@ -348,6 +349,7 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
       mode,
     );
 
+  const ready = Boolean(draft.start && (draft.loop || draft.end));
   const stopsCard = h(
     "section",
     { class: "card" },
@@ -373,6 +375,16 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
         restructured();
       },
     }),
+    h(
+      "button",
+      {
+        "data-testid": "suggest-stop",
+        disabled: !ready,
+        title: ready ? undefined : "Pick a start and an end first",
+        onclick: actions.suggestStop,
+      },
+      "suggest a stop",
+    ),
   );
 
   return h("div", { class: "editor" }, tripCard, rulesCard, stopsCard);

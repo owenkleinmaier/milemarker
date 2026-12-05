@@ -48,9 +48,9 @@ async function setDate(testId: string, value: string) {
   );
 }
 
-test("suggest mode loads a draft into the editor", async () => {
+test("suggest a trip in the modal, then it opens in the plan", async () => {
   const { page } = h;
-  await page.click('[data-testid="mode-suggest"]');
+  await page.click('[data-testid="suggest"]');
   await page.type('[data-testid="suggest-interests"]', "national parks");
   await pickPlace(page, "suggest-start", "Seattle");
   await pickPlace(page, "suggest-end", "Austin");
@@ -71,6 +71,7 @@ test("suggest mode loads a draft into the editor", async () => {
   expect(suggestBodies).toHaveLength(1);
 
   await page.click('[data-testid="open-in-editor"]');
+  await page.waitForSelector('[data-testid="suggest-modal"]', { hidden: true });
   await page.waitForSelector('[data-testid="day"]');
   expect(await page.$$('[data-testid="stop"]')).toHaveLength(2);
   const optimized = await page.$eval('[data-testid="order-optimized"]', (e) => e.className);

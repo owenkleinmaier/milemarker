@@ -27,3 +27,21 @@ export function optionalNumber(value: string): number | undefined {
 export function optionalText(value: string): string | undefined {
   return value.trim() === "" ? undefined : value;
 }
+
+export function openModal(title: string, body: HTMLElement, testId: string): () => void {
+  const dialog = h("dialog", { class: "modal", "data-testid": testId });
+  const close = () => dialog.close();
+  dialog.append(
+    h(
+      "div",
+      { class: "modal-head" },
+      h("h2", {}, title),
+      h("button", { "aria-label": "close", "data-testid": "modal-close", onclick: close }, "close"),
+    ),
+    body,
+  );
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+  return close;
+}

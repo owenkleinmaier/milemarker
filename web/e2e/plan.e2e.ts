@@ -72,3 +72,25 @@ test("export then import gives the same trip", async () => {
   await page.waitForSelector('[data-testid="day"]');
   expect(await dayTexts(page)).toEqual(before);
 });
+
+test("trips are saved and can be opened again, also after a reload", async () => {
+  const { page } = h;
+  await buildTrip();
+  const before = await dayTexts(page);
+
+  await page.click('[data-testid="new"]');
+  expect(await dayTexts(page)).toEqual([]);
+  await page.click('[data-testid="trips"]');
+  const rows = await page.$$eval('[data-testid="trip-open"]', (els) =>
+    els.map((e) => e.textContent),
+  );
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toContain("2 stops");
+  await page.click('[data-testid="trip-open"]');
+  await page.waitForSelector('[data-testid="day"]');
+  expect(await dayTexts(page)).toEqual(before);
+
+  await page.reload();
+  await page.waitForSelector('[data-testid="day"]');
+  expect(await dayTexts(page)).toEqual(before);
+});

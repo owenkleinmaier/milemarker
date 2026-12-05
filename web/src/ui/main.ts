@@ -7,20 +7,28 @@ import { prettyDate } from "../core/format.ts";
 import { exportFileName, exportTrip, importTrip } from "../core/io.ts";
 import { type Plan, planTrip } from "../core/plan.ts";
 import type { Issue, Place } from "../core/types.ts";
-import { h } from "./dom.ts";
+import { renderAddStop } from "./addStop.ts";
+import { h, openModal } from "./dom.ts";
 import { renderEditor } from "./editor.ts";
 import { createMap, type TripMap } from "./map.ts";
-import { type Draft, emptyDraft, fromTrip, loadDraft, saveDraft, toTrip } from "./state.ts";
+import {
+  type Draft,
+  emptyDraft,
+  fromTrip,
+  loadDraft,
+  openTrip,
+  saveDraft,
+  toTrip,
+} from "./state.ts";
 import { renderSuggest } from "./suggest.ts";
+import { renderTrips } from "./trips.ts";
 import { renderBudget, renderCalendar, renderDayList, renderIssues } from "./views.ts";
 
 type Tab = "days" | "calendar" | "map" | "budget";
-type Mode = "plan" | "suggest";
 
 const straightLine = new StraightLineProvider();
 
 const state = {
-  mode: "plan" as Mode,
   draft: loadDraft(),
   provider: new ApiProvider((places) => api.matrix(places)) as DriveTimeProvider,
   table: straightLine as DriveTable,
@@ -49,8 +57,6 @@ const planView = h(
   editorPane,
   h("section", { class: "results" }, summary, tabBar, output, mapBox),
 );
-const suggestView = h("main", { class: "layout single" });
-const modeNav = h("nav", { class: "toggles" });
 let tripMap: TripMap | undefined;
 
 function setFlash(message: string) {
@@ -87,27 +93,57 @@ fileInput.addEventListener("change", async () => {
 
 function loadTrip(draft: Draft) {
   state.draft = draft;
-  setMode("plan");
   renderEditorPane();
   replan();
 }
 
-function setMode(mode: Mode) {
-  state.mode = mode;
-  planView.hidden = mode !== "plan";
-  suggestView.hidden = mode !== "suggest";
-  modeNav.replaceChildren(
-    ...(["plan", "suggest"] as const).map((m) =>
-      h(
-        "button",
-        {
-          class: m === mode ? "toggle active" : "toggle",
-          "data-testid": `mode-${m}`,
-          onclick: () => setMode(m),
-        },
-        m,
-      ),
-    ),
+function showTrips() {
+  const close = openModal(
+    "trips",
+    renderTrips({
+      currentId: state.draft.id,
+      open: (id) => {
+        const draft = openTrip(id);
+        close();
+        if (draft) loadTrip(draft);
+      },
+    }),
+    "trips-modal",
+  );
+}
+
+function showSuggest() {
+  const close = openModal(
+    "suggest a trip",
+    renderSuggest({
+      provider: () => state.provider,
+      openInEditor: (trip) => {
+        close();
+        loadTrip(fromTrip(trip));
+        setFlash("Suggested trip opened. Optimized order is on; edit anything.");
+      },
+    }),
+    "suggest-modal",
+  );
+}
+
+function showAddStop() {
+  const trip = toTrip(state.draft);
+  if (!trip) return;
+  openModal(
+    "suggest a stop",
+    renderAddStop({
+      trip,
+      currentEnd: state.plan?.schedule?.endDate,
+      provider: state.provider,
+      onAdd: (next, stop) => {
+        state.draft = fromTrip(next);
+        renderEditorPane();
+        replan();
+        setFlash(`Added ${stop.name}.`);
+      },
+    }),
+    "add-stop-modal",
   );
 }
 
@@ -116,10 +152,15 @@ app.append(
     "header",
     { class: "top" },
     h("h1", {}, "milemarker"),
-    modeNav,
     h(
       "div",
       { class: "actions" },
+      h("button", { "data-testid": "trips", onclick: showTrips }, "trips"),
+      h(
+        "button",
+        { class: "primary", "data-testid": "suggest", onclick: showSuggest },
+        "suggest a trip",
+      ),
       h("button", { "data-testid": "new", onclick: () => loadTrip(emptyDraft()) }, "new"),
       h("button", { "data-testid": "import", onclick: () => fileInput.click() }, "import"),
       h("button", { "data-testid": "export", onclick: exportCurrent }, "export"),
@@ -128,18 +169,8 @@ app.append(
   ),
   flash,
   planView,
-  suggestView,
 );
 setFlash("");
-suggestView.append(
-  renderSuggest({
-    provider: () => state.provider,
-    openInEditor: (trip) => {
-      loadTrip(fromTrip(trip));
-      setFlash("Draft opened in the editor. Optimized order is on; edit anything.");
-    },
-  }),
-);
 
 function renderEditorPane() {
   editorPane.replaceChildren(
@@ -149,6 +180,7 @@ function renderEditorPane() {
         renderEditorPane();
         replan();
       },
+      suggestStop: showAddStop,
     }),
   );
 }
@@ -292,6 +324,5 @@ function replan() {
   renderOutput();
 }
 
-setMode("plan");
 renderEditorPane();
 replan();

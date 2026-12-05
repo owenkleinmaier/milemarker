@@ -180,8 +180,7 @@ export function renderSuggest(opts: {
     { class: "suggest", "data-testid": "suggest" },
     h(
       "section",
-      { class: "card" },
-      h("h2", {}, "suggest a trip"),
+      {},
       field("what are you into", interests),
       placePicker({
         label: "start",
