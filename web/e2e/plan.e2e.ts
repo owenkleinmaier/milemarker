@@ -1,0 +1,74 @@
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { ElementHandle } from "puppeteer";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import {
+  dayTexts,
+  type Harness,
+  pickPlace,
+  setNumber,
+  startHarness,
+  stopHarness,
+} from "./harness.ts";
+
+let h: Harness;
+beforeEach(async () => {
+  h = await startHarness();
+});
+afterEach(async () => {
+  await stopHarness(h);
+});
+
+async function buildTrip(): Promise<void> {
+  const { page } = h;
+  await setNumber(page, '[data-testid="max-drive"]', 8);
+  await page.$eval('[data-testid="start-date"]', (el) => {
+    const input = el as HTMLInputElement;
+    input.value = "2027-06-01";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await pickPlace(page, "start-place", "Seattle");
+  await pickPlace(page, "end-place", "Austin");
+  await pickPlace(page, "add-stop", "Crater Lake");
+  await pickPlace(page, "add-stop", "Yosemite");
+  await setNumber(page, '[data-testid="stop"]:first-child [data-testid="stop-days"]', 2);
+}
+
+test("build a trip and see the day list", async () => {
+  await buildTrip();
+  const days = await dayTexts(h.page);
+  expect(days.length).toBeGreaterThan(5);
+  expect(days[0]).toContain("Jun 1");
+  expect(days.some((d) => d.includes("Crater Lake National Park · day 2 of 2"))).toBe(true);
+  expect(days.at(-1)).toContain("Austin");
+  const summary = await h.page.$eval('[data-testid="summary"]', (el) => el.textContent);
+  expect(summary).toContain(`${days.length} days`);
+  expect(summary).toContain("fits");
+});
+
+test("export then import gives the same trip", async () => {
+  const { page } = h;
+  await buildTrip();
+  const before = await dayTexts(page);
+
+  const dir = mkdtempSync(join(tmpdir(), "milemarker-e2e-"));
+  const cdp = await page.createCDPSession();
+  await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dir });
+  await page.click('[data-testid="export"]');
+  await expect
+    .poll(() => readdirSync(dir), { timeout: 5000 })
+    .toContain("new-trip.milemarker.json");
+  const file = join(dir, "new-trip.milemarker.json");
+  expect(JSON.parse(readFileSync(file, "utf8")).stops).toHaveLength(2);
+
+  await page.click('[data-testid="new"]');
+  expect(await dayTexts(page)).toEqual([]);
+
+  const input = (await page.$(
+    '[data-testid="import-file"]',
+  )) as ElementHandle<HTMLInputElement> | null;
+  await input?.uploadFile(file);
+  await page.waitForSelector('[data-testid="day"]');
+  expect(await dayTexts(page)).toEqual(before);
+});

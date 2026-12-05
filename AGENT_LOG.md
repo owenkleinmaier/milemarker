@@ -36,3 +36,11 @@
 - Changed test validate.test.ts "only the stop-day fix": it asserted "remove 5 stop days" for arriveBy 06-08, the wrong advice from finding 2 (only 3 days are removable and that still ends 06-10). Moved it to arriveBy 06-10, where removing 3 days really fits.
 - Eval after fixes: 176/200 (88.0%) optimal, mean gap 0.27%, worst 6.64%; at 9-10 stops 64/80 optimal, worst 3.84%; 0 trips worse than manual. Timing: brute 8 = 3.9 ms, 10 = 84 ms; heuristic 15 = 0.56 ms.
 - 71/71 web tests pass.
+
+## phase 4: UI
+- Vanilla DOM, strict TS: editor (all trip fields, stops with up/down/remove, manual/optimized toggle, live gas checkbox), day list (issues pinned on top and repeated on their day), calendar (colored by stop, drive days hatched peach), budget, Leaflet map. The draft is saved to localStorage.
+- The editor re-renders only on structural changes (add/remove/move a stop, loop, mode). Typing just re-plans, so inputs keep focus.
+- e2e (puppeteer, vite started in-process, /api mocked by request interception, outside hosts answered 204): build trip -> day list, and export -> new -> import gives identical day list. 2/2 pass on straight-line times.
+- Not test-first: the UI and the e2e tests were written in the same step, and the e2e tests passed on their first run. They were never seen failing.
+- Checked screenshots headless (`npm --prefix web run shots`). Fixed from what they showed: per-row fade animation made rows look faded on every keystroke, drive rows repeated "X -> Y", multi-day drives now show "2 of 4", results pane is sticky.
+- Biome: turned off `noDescendingSpecificity` for CSS (cascade order is intentional).

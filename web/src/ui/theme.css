@@ -1,0 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap");
+
+:root {
+  --base: #262523;
+  --deep: #1f1e1c;
+  --card: #2f2e2b;
+  --highlight: #3a3935;
+  --border: #34332f;
+  --text: #e6dcc6;
+  --text-2: #9a9488;
+  --text-3: #6f6a60;
+  --sage: #9fb88a;
+  --lime: #b9d870;
+  --peach: #e0a07a;
+  --mustard: #e3c26a;
+  --cyan: #7cc9d6;
+  --rose: #e07a6a;
+  --stop-4: color-mix(in srgb, var(--sage) 55%, var(--text));
+  --stop-5: color-mix(in srgb, var(--lime) 55%, var(--deep));
+  --stop-6: color-mix(in srgb, var(--cyan) 55%, var(--deep));
+
+  --font: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --radius: 6px;
+  --ease: 160ms ease;
+}
