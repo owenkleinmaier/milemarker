@@ -1,5 +1,7 @@
 import "./theme.css";
 import "./app.css";
+import { ApiProvider } from "../api/apiProvider.ts";
+import { api } from "../api/client.ts";
 import { type DriveTable, type DriveTimeProvider, StraightLineProvider } from "../core/drive.ts";
 import { prettyDate } from "../core/format.ts";
 import { exportFileName, exportTrip, importTrip } from "../core/io.ts";
@@ -20,11 +22,14 @@ const straightLine = new StraightLineProvider();
 const state = {
   mode: "plan" as Mode,
   draft: loadDraft(),
-  provider: straightLine as DriveTimeProvider,
+  provider: new ApiProvider((places) => api.matrix(places)) as DriveTimeProvider,
   table: straightLine as DriveTable,
   tableKey: "",
   tableNotice: undefined as Issue | undefined,
   livePrices: undefined as Record<string, number> | undefined,
+  gasNotice: undefined as Issue | undefined,
+  gasRequested: false,
+  routes: new Map<string, [number, number][] | null>(),
   tab: "days" as Tab,
   plan: null as Plan | null,
 };
@@ -213,11 +218,48 @@ function showMap(plan: Plan) {
   if (!trip) return;
   tripMap ??= createMap(mapBox);
   tripMap.resize();
+  const places = [trip.start, ...plan.stops.map((s) => s.place), trip.end];
+  const key = placeKey(places);
+  const line = state.routes.get(key);
   tripMap.show(
     trip.start,
     plan.stops.map((s) => s.place),
     trip.end,
+    line ?? undefined,
   );
+  if (line !== undefined) return;
+  state.routes.set(key, null);
+  api
+    .route(places)
+    .then(({ geometry }) => {
+      state.routes.set(key, geometry);
+      if (state.tab === "map") showMap(plan);
+    })
+    .catch((e: Error) => setFlash(`${e.message} The map shows straight lines between stops.`));
+}
+
+async function loadGasPrices() {
+  state.gasRequested = true;
+  try {
+    const { prices } = await api.gasPrices();
+    state.livePrices = Object.fromEntries(Object.entries(prices).map(([k, v]) => [k, v.price]));
+    const weeks = Object.values(prices)
+      .map((p) => p.asOf)
+      .sort();
+    state.gasNotice = {
+      level: "notice",
+      code: "gas-live",
+      message: `Live gas prices from EIA, week of ${weeks.at(-1) ?? "unknown"}.`,
+    };
+  } catch (e) {
+    state.livePrices = {};
+    state.gasNotice = {
+      level: "notice",
+      code: "gas-unavailable",
+      message: `${(e as Error).message} Using $3.50 a gallon.`,
+    };
+  }
+  replan();
 }
 
 const placeKey = (places: Place[]) => places.map((p) => `${p.lat},${p.lon}`).join("|");
@@ -230,6 +272,9 @@ async function refreshTable(places: Place[]) {
   const table = await state.provider.table(places);
   if (state.tableKey !== key) return;
   state.table = table;
+  state.tableNotice = table.notice
+    ? { level: "notice", code: "straight-line", message: table.notice }
+    : undefined;
   replan();
 }
 
@@ -237,8 +282,11 @@ function replan() {
   saveDraft(state.draft);
   const trip = toTrip(state.draft);
   if (trip) void refreshTable([trip.start, ...trip.stops.map((s) => s.place), trip.end]);
+  const live = trip?.costs.gasPrice === "live";
+  if (live && !state.gasRequested) void loadGasPrices();
   const plan = trip ? planTrip(trip, state.table, state.livePrices) : null;
   if (plan && state.tableNotice) plan.issues.push(state.tableNotice);
+  if (plan && live && state.gasNotice) plan.issues.push(state.gasNotice);
   state.plan = plan;
   renderSummary(state.plan);
   renderOutput();

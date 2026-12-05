@@ -53,3 +53,10 @@
 - Server tests written first (collection failed on missing modules), then 23/23 pass: 5 parks accepted, Crystal Dragon not-found, Banff outside-us (by state, and by geocode with a wrong US state), Acadia on a 4-day Seattle loop too-far (limit 1,760 mi), duplicate kept once, days 0 rejected, malformed -> one retry -> clear error, no key -> 503 with a message.
 - TS suggest loop tests first (missing module), then 5/5: fits in 1 round; errors and previous stops sent back; a fake LLM that never fixes it stops at 3 and returns the closest plan (fewest errors, then fewest days over).
 - e2e 3/3 (suggest flow mocked). Web unit 76/76. Live LLM not run: no ANTHROPIC_API_KEY.
+
+## phase 6: gas, OSRM, map
+- EIA series checked against the live duoarea facet list (DEMO_KEY): state series exist only for CA, CO, FL, MA, MN, NY, OH, TX, WA. Others use sub-region (1A/1B/1C, 5-except-CA), then PADD, then NUS. Recorded fixture (week of 2026-11-30): 9 states on their own series, 42 on regions, no key stored.
+- Gas and OSRM tests first (collection failed), then 36/36 server tests pass. Fixture match strings had to use the router's own coordinate formatting (5 decimals); the record script now imports it.
+- Frontend `ApiProvider` (tests first, 4): dedupes places, OSRM null -> Infinity -> `no-route` error, server failure -> straight-line table with a visible notice. Live gas fetched once when "live" is on; failure -> $3.50 with a notice. The map draws the OSRM route geometry, or straight lines with a flash message.
+- Live smoke test, once, against the real upstreams (EIA via DEMO_KEY): geocode "Crater Lake" -> OR first; matrix Seattle/Crater Lake/Austin -> Seattle-Austin 38.8 h, 2,112 mi; route 51 points; gas 51 states (WA 4.466 SWA, KS 3.187 R20); suggest -> 503 "needs ANTHROPIC_API_KEY" (no key).
+- 80/80 web, 36/36 server, 3/3 e2e (e2e leaves /api/matrix unmocked, so it runs on the straight-line fallback).

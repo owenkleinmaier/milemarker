@@ -2,6 +2,7 @@ import type { Leg, Place } from "./types.ts";
 
 export interface DriveTable {
   leg(from: Place, to: Place): Leg;
+  notice?: string;
 }
 
 export interface DriveTimeProvider {

@@ -1,5 +1,6 @@
 import type { SuggestApiRequest, SuggestResponse } from "../core/suggestLoop.ts";
 import type { Place } from "../core/types.ts";
+import type { Matrix } from "./apiProvider.ts";
 
 export class ApiError extends Error {}
 
@@ -29,8 +30,7 @@ const coords = (places: Place[]) => places.map((p) => ({ lat: p.lat, lon: p.lon 
 
 export const api = {
   geocode: (q: string) => call<{ results: Place[] }>(`/api/geocode?q=${encodeURIComponent(q)}`),
-  matrix: (places: Place[]) =>
-    call<{ hours: number[][]; miles: number[][] }>("/api/matrix", post({ points: coords(places) })),
+  matrix: (places: Place[]) => call<Matrix>("/api/matrix", post({ points: coords(places) })),
   route: (places: Place[]) =>
     call<{ geometry: [number, number][] }>("/api/route", post({ points: coords(places) })),
   gasPrices: () =>
