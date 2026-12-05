@@ -22,6 +22,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "lucide": "^1.88.0"
   }
 }
