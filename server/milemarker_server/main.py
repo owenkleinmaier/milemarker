@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Any
 
 import httpx
 from fastapi import FastAPI, Request
@@ -7,8 +8,10 @@ from fastapi.responses import JSONResponse
 
 from .cache import RateLimiter
 from .config import load_settings
+from .gas import GasPrices, StatePrice
 from .geocode import Geocoder
-from .models import Place, UpstreamError
+from .models import Place, PointsRequest, UpstreamError
+from .osrm import Router
 from .suggest import StopProposer, SuggestRequest, SuggestResult, check_stops, propose_stops
 
 
@@ -16,6 +19,8 @@ from .suggest import StopProposer, SuggestRequest, SuggestResult, check_stops, p
 class Services:
     geocoder: Geocoder
     proposer: StopProposer | None = None
+    router: Router | None = None
+    gas: GasPrices | None = None
 
 
 class BadRequest(Exception):
@@ -57,6 +62,24 @@ def create_app(services: Services) -> FastAPI:
             raise BadRequest("Type at least 2 characters to search.")
         return {"results": await services.geocoder.search(q)}
 
+    @app.post("/api/matrix")
+    async def matrix(req: PointsRequest) -> dict[str, list[list[float | None]]]:
+        if services.router is None:
+            raise NotConfigured("Routing is not set up on this server.")
+        return await services.router.matrix(req.points)
+
+    @app.post("/api/route")
+    async def route(req: PointsRequest) -> dict[str, Any]:
+        if services.router is None:
+            raise NotConfigured("Routing is not set up on this server.")
+        return await services.router.route(req.points)
+
+    @app.get("/api/gas-prices")
+    async def gas_prices() -> dict[str, dict[str, StatePrice]]:
+        if services.gas is None:
+            raise NotConfigured("Live gas prices are not set up on this server.")
+        return {"prices": await services.gas.get()}
+
     @app.post("/api/suggest")
     async def suggest(req: SuggestRequest) -> SuggestResult:
         if services.proposer is None:
@@ -74,6 +97,8 @@ def default_services() -> Services:
     http = httpx.AsyncClient(timeout=20)
     return Services(
         geocoder=Geocoder(http, settings.user_agent, RateLimiter(1.0)),
+        router=Router(http, settings.osrm_url),
+        gas=GasPrices(http, settings.eia_api_key),
         proposer=AnthropicProposer(settings.anthropic_api_key, settings.llm_model)
         if settings.anthropic_api_key
         else None,
