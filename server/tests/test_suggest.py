@@ -160,3 +160,28 @@ def test_suggest_endpoint_without_llm_key_is_clear_error(geocoder):
     res = client.post("/api/suggest", json=request().model_dump(mode="json"))
     assert res.status_code == 503
     assert "ANTHROPIC_API_KEY" in res.json()["error"]
+
+
+def test_hawaii_is_rejected_as_not_drivable(geocoder):
+    req = request(start=SEATTLE, end=SEATTLE, endDate="2027-06-30")
+    stops = [
+        *FIVE_PARKS[:3],
+        {"name": "Hawaii Volcanoes National Park", "state": "HI", "days": 2, "reason": "lava"},
+    ]
+    result = run_check(stops, geocoder, req)
+    assert [r.code for r in result.rejected] == ["too-far"]
+    assert "drive" in result.rejected[0].why
+
+
+def test_reversed_dates_are_rejected():
+    with pytest.raises(ValueError):
+        request(startDate="2027-06-21", endDate="2027-06-01")
+
+
+def test_previous_round_size_is_capped():
+    huge = {"stops": FIVE_PARKS, "problems": ["x" * 5000]}
+    with pytest.raises(ValueError):
+        request(previous=huge)
+    many = {"stops": FIVE_PARKS, "problems": ["x"] * 100}
+    with pytest.raises(ValueError):
+        request(previous=many)

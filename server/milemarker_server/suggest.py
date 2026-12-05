@@ -1,8 +1,8 @@
 import math
 from datetime import date
-from typing import Any, Literal, Protocol
+from typing import Annotated, Any, Literal, Protocol
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from .geocode import Geocoder
 from .models import Place, UpstreamError
@@ -25,8 +25,8 @@ class Proposal(BaseModel):
 
 
 class Previous(BaseModel):
-    stops: list[ProposedStop]
-    problems: list[str]
+    stops: list[ProposedStop] = Field(max_length=8)
+    problems: list[Annotated[str, Field(max_length=500)]] = Field(max_length=20)
 
 
 class SuggestRequest(BaseModel):
@@ -38,6 +38,12 @@ class SuggestRequest(BaseModel):
     maxDriveHoursPerDay: float = Field(gt=0, le=16)
     budget: float | None = None
     previous: Previous | None = None
+
+    @model_validator(mode="after")
+    def dates_in_order(self) -> "SuggestRequest":
+        if self.endDate < self.startDate:
+            raise ValueError("endDate must be on or after startDate")
+        return self
 
     def trip_days(self) -> int:
         return (self.endDate - self.startDate).days + 1
@@ -176,6 +182,9 @@ async def check_stops(proposal: Proposal, req: SuggestRequest, geocoder: Geocode
         state = state_code(stop.state)
         if state is None:
             reject(stop, "outside-us", f"{stop.name} is outside the US ({stop.state}).")
+            continue
+        if state == "HI":
+            reject(stop, "too-far", f"{stop.name} is in Hawaii; you can't drive there.")
             continue
         found = await geocoder.search(f"{stop.name}, {state}", limit=1)
         if not found:
