@@ -69,3 +69,14 @@ def test_endpoints(http, recorded, clock):
     res = fresh.post("/api/route", json=body)
     assert res.status_code == 502
     assert res.json() == {"error": "Road routing is unavailable right now."}
+
+
+def test_osrm_400_with_no_segment_says_couldnt_connect():
+    import httpx
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"code": "NoSegment", "message": "no segment"})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    with pytest.raises(UpstreamError, match="couldn't connect"):
+        asyncio.run(make_router(client).matrix(PACIFIC[:2]))

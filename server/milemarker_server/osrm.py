@@ -32,7 +32,8 @@ class Router:
             return cached
         try:
             res = await self.client.get(self.base_url + path, params=params)
-            res.raise_for_status()
+            if res.status_code >= 500:
+                res.raise_for_status()
             body: dict[str, Any] = res.json()
         except (httpx.HTTPError, ValueError) as e:
             raise UpstreamError("Road routing is unavailable right now.") from e
