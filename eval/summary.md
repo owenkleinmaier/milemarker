@@ -29,6 +29,6 @@ Rows for 9 and 10 stops are 40 extra trips each. That is the range where the app
 
 | stops | brute force | heuristic |
 |---|---|---|
-| 8 | 3.87 ms | 0.070 ms |
-| 10 | 84.31 ms | 0.171 ms |
-| 15 | not run (15! orders) | 0.561 ms |
+| 8 | 3.82 ms | 0.076 ms |
+| 10 | 85.69 ms | 0.192 ms |
+| 15 | not run (15! orders) | 0.599 ms |

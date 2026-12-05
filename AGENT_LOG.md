@@ -60,3 +60,23 @@
 - Frontend `ApiProvider` (tests first, 4): dedupes places, OSRM null -> Infinity -> `no-route` error, server failure -> straight-line table with a visible notice. Live gas fetched once when "live" is on; failure -> $3.50 with a notice. The map draws the OSRM route geometry, or straight lines with a flash message.
 - Live smoke test, once, against the real upstreams (EIA via DEMO_KEY): geocode "Crater Lake" -> OR first; matrix Seattle/Crater Lake/Austin -> Seattle-Austin 38.8 h, 2,112 mi; route 51 points; gas 51 states (WA 4.466 SWA, KS 3.187 R20); suggest -> 503 "needs ANTHROPIC_API_KEY" (no key).
 - 80/80 web, 36/36 server, 3/3 e2e (e2e leaves /api/matrix unmocked, so it runs on the straight-line fallback).
+
+## review 2 (fresh subagent, diff since phase 3)
+- Fixed, each with a regression test seen failing first (5 server, 4 web; one more web test guards the problem-size limits and passed from the start):
+  - A stop added before the new OSRM matrix arrived was planned against the old table and showed a false "No drive route found". Places missing from a matrix now get a straight-line estimate until the next table lands.
+  - Suggest counted a round with zero usable stops (all rejected) as a fit. It is now a `no-stops` error, and server rejections are sent back to the model with the planner's problems, capped at 20 items x 500 chars.
+  - The straight-line fallback notice was dropped in suggest rounds. Rounds now show every issue. Plan-mode tabs other than days pin errors and notices, not just errors.
+  - `previous` on /api/suggest had no size limit (prompt stuffing past the 500-char interests cap). It is now max 8 stops and 20 problems of 500 chars.
+  - Hawaii stops passed the straight-line reachable check. They are rejected as too-far ("you can't drive there").
+  - Public OSRM answers NoSegment with HTTP 400, which showed as "unavailable". 4xx bodies are now read, so the user gets "couldn't connect these places".
+  - One non-numeric EIA value failed the whole gas endpoint. The row is skipped.
+  - Reversed suggest dates gave "covers at most -440". The request is now rejected.
+- Fixed without a test: the map's route callback redrew the plan it captured instead of the current one. Removed a stray iCloud duplicate, `web/src/ui/main 2.ts`.
+- Not fixed, logged: suggest can take about 16 s a round, because rejected stops cost up to 2 Nominatim calls behind the 1 req/s limiter, which typeahead shares. A state's own EIA series beats a fresher regional price even when it is weeks old. The rate limiter has no concurrency test; the reviewer read the logic and found it correct.
+
+## phase 7: hardening
+- `examples/` has 4 importable trips (worked example, Pacific coast, Texas loop, impossible), with snapshot tests of day list, issues, order and budget.
+- `eval/suggest.ts` (`npm run eval:suggest`) is opt-in. It checks /api/health first and was not run: no ANTHROPIC_API_KEY.
+- One biome config at the root now lints web/ and eval/. Before, eval/ was never linted.
+- README has setup, run, test and a demo checklist. The checklist numbers were checked against the snapshots.
+- Final: web 89/89, server 41/41, e2e 3/3, lint clean. Eval unchanged: 88.0% optimal at 5-8 stops, 0 trips worse than manual.
