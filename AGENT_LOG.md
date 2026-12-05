@@ -84,3 +84,8 @@
 ## live suggest eval
 - `npm run eval:suggest` with `claude-haiku-5-5`, run once on 2026-12-05 after the key was added. 11 suggest calls and 11 matrix calls, all 200 (real OSRM, no straight-line fallback). No key in the server log or the summary.
 - 51 stops proposed, 94.1% geocoded (3 not found, no other rejections). 4 of 5 trips fit, averaging 2.2 rounds. "Desert hikes and slot canyons" (Denver to Austin, 7 days, 8 h/day) was still late after 3 rounds, so the loop returned the closest plan, as designed. Results in `eval/suggest-summary.md`.
+
+## map fix (from your screenshot)
+- CARTO's dark basemap now answers every tile with "API KEY REQUIRED". The e2e tests answer outside hosts with 204, so they never saw it. Switched to the standard OpenStreetMap tiles (no key, attribution kept), darkened with a CSS filter on the tile pane only, so markers and the route keep their colors.
+- Pin labels were off-center for two reasons. Leaflet's CSS loads after ours and reset `display` to block, so the selector is now `.leaflet-marker-icon.pin`. And stop markers had the class `stop`, which picked up the editor card's 10px padding, so they are now `via`.
+- Checked in the browser pane on the Pacific coast example: tiles load, and all 7 labels measure dead center (offset 0.0 px). No automated test: it is CSS plus a tile URL, and the e2e harness blocks outside hosts.
