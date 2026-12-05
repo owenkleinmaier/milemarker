@@ -97,9 +97,3 @@ def test_route_asks_for_full_road_geometry_rounded_to_5_decimals():
     r = asyncio.run(make_router(client).route(PACIFIC[:2]))
     assert seen[0].url.params["overview"] == "full"
     assert r["geometry"][0] == [47.98765, -122.12346]
-
-
-def test_route_gives_miles_per_leg(http):
-    r = asyncio.run(make_router(http).route(PACIFIC))
-    assert len(r["legMiles"]) == len(PACIFIC) - 1
-    assert abs(sum(r["legMiles"]) - r["miles"]) < 1

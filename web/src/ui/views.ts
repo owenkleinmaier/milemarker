@@ -68,10 +68,7 @@ function driveLine(day: Day, d: Day["drives"][number]): HTMLElement {
   );
 }
 
-export function renderDayList(
-  plan: Plan,
-  opts: { selected?: number; onSelect?: (i: number) => void } = {},
-): HTMLElement {
+export function renderDayList(plan: Plan): HTMLElement {
   const days = plan.schedule?.days ?? [];
   const byDate = new Map<string, Issue[]>();
   for (const issue of plan.issues) {
@@ -83,12 +80,7 @@ export function renderDayList(
     const dayIssues = byDate.get(day.date) ?? [];
     return h(
       "li",
-      {
-        class: `day ${day.kind}${opts.selected === i ? " selected" : ""}`,
-        "data-testid": "day",
-        style: `--day-color: ${color}`,
-        onclick: opts.onSelect ? () => opts.onSelect?.(i) : undefined,
-      },
+      { class: `day ${day.kind}`, "data-testid": "day", style: `--day-color: ${color}` },
       h("span", { class: "day-num num" }, i + 1),
       h("span", { class: "day-date" }, `${weekdayName(day.date)} ${prettyDate(day.date)}`),
       h(

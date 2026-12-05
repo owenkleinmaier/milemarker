@@ -125,3 +125,8 @@
 - Checked in the browser pane on the Pacific coast trip at 1440 and 900 px wide: day 9 highlights exactly pin 3 to pin 4, day 10 centers Redwood, and clicking again zooms out.
 - e2e: one run failed once in the add-stop test right after the change. It didn't reproduce in the next 9 full runs, and I didn't capture the error. Logged as an unexplained flake, not fixed.
 - web 111/111, server 48/48, e2e 5/5, lint clean.
+
+## reverted: days and map back to separate tabs (your call)
+- Reverted the three commits for the combined view: the UI, the route split in `core/route.ts` with its 6 tests, and `legMiles` on the server with its test. The split only existed for click-to-zoom, so keeping it would have been dead code.
+- Checked in the browser pane: days, calendar, map and budget tabs are back, and the map shows the full road route.
+- web 105/105, server 47/47, e2e 5/5, lint clean.

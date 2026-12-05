@@ -61,5 +61,4 @@ class Router:
             ],
             "hours": best["duration"] / 3600,
             "miles": best["distance"] / METERS_PER_MILE,
-            "legMiles": [leg["distance"] / METERS_PER_MILE for leg in best.get("legs", [])],
         }

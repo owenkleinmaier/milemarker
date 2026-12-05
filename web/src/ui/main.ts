@@ -6,7 +6,6 @@ import { type DriveTable, type DriveTimeProvider, StraightLineProvider } from ".
 import { prettyDate } from "../core/format.ts";
 import { exportFileName, exportTrip, importTrip } from "../core/io.ts";
 import { type Plan, planTrip } from "../core/plan.ts";
-import { dayFocus, type LatLon, splitRoute } from "../core/route.ts";
 import type { Issue, Place } from "../core/types.ts";
 import { renderAddStop } from "./addStop.ts";
 import { h, openModal } from "./dom.ts";
@@ -27,7 +26,7 @@ import { renderSuggest } from "./suggest.ts";
 import { renderTrips } from "./trips.ts";
 import { renderBudget, renderCalendar, renderDayList, renderIssues } from "./views.ts";
 
-type Tab = "days" | "calendar" | "budget";
+type Tab = "days" | "calendar" | "map" | "budget";
 
 const straightLine = new StraightLineProvider();
 
@@ -40,9 +39,7 @@ const state = {
   livePrices: undefined as Record<string, number> | undefined,
   gasNotice: undefined as Issue | undefined,
   gasRequested: false,
-  routes: new Map<string, LatLon[][] | null>(),
-  selectedDay: undefined as number | undefined,
-  mapKey: "",
+  routes: new Map<string, [number, number][] | null>(),
   tab: "days" as Tab,
   plan: null as Plan | null,
 };
@@ -60,7 +57,7 @@ const planView = h(
   "main",
   { class: "layout" },
   editorPane,
-  h("section", { class: "results" }, summary, tabBar, output),
+  h("section", { class: "results" }, summary, tabBar, output, mapBox),
 );
 let tripMap: TripMap | undefined;
 
@@ -202,7 +199,7 @@ function renderEditorPane() {
 }
 
 function renderTabs() {
-  const tabs: Tab[] = ["days", "calendar", "budget"];
+  const tabs: Tab[] = ["days", "calendar", "map", "budget"];
   tabBar.replaceChildren(
     ...tabs.map((t) =>
       h(
@@ -246,24 +243,20 @@ function renderSummary(plan: Plan | null) {
 function renderOutput() {
   renderTabs();
   const plan = state.plan;
+  mapBox.hidden = state.tab !== "map";
   tabBar.hidden = !plan;
   if (!plan) return output.replaceChildren(welcome());
-  if (state.tab === "days") {
-    const days = renderDayList(plan, {
-      selected: state.selectedDay,
-      onSelect: (i) => {
-        state.selectedDay = state.selectedDay === i ? undefined : i;
-        renderOutput();
-        focusMap(plan);
-      },
-    });
-    output.replaceChildren(h("div", { class: "days-map" }, days, mapBox));
+  if (state.tab === "map") {
+    output.replaceChildren();
     showMap(plan);
     return;
   }
-  const view = { calendar: renderCalendar, budget: renderBudget }[state.tab];
+  const view = { days: renderDayList, calendar: renderCalendar, budget: renderBudget }[state.tab];
   const pinned = plan.issues.filter((i) => i.level !== "warning");
-  output.replaceChildren(...(pinned.length ? [renderIssues(pinned)] : []), view(plan));
+  output.replaceChildren(
+    ...(state.tab !== "days" && pinned.length ? [renderIssues(pinned)] : []),
+    view(plan),
+  );
 }
 
 function welcome() {
@@ -288,46 +281,27 @@ function welcome() {
   );
 }
 
-const planPlaces = (plan: Plan): Place[] => {
-  const trip = toTrip(state.draft);
-  return trip ? [trip.start, ...plan.stops.map((s) => s.place), trip.end] : [];
-};
-
-const straightLegs = (places: Place[]): LatLon[][] =>
-  places.slice(1).map((p, i) => {
-    const prev = places[i] ?? p;
-    return [
-      [prev.lat, prev.lon],
-      [p.lat, p.lon],
-    ];
-  });
-
-function focusMap(plan: Plan) {
-  const day = state.selectedDay === undefined ? undefined : plan.schedule?.days[state.selectedDay];
-  tripMap?.zoomTo(day ? dayFocus(day, planPlaces(plan)) : undefined);
-}
-
 function showMap(plan: Plan) {
-  const places = planPlaces(plan);
-  if (places.length < 2) return;
+  const trip = toTrip(state.draft);
+  if (!trip) return;
   tripMap ??= createMap(mapBox);
   tripMap.resize();
+  const places = [trip.start, ...plan.stops.map((s) => s.place), trip.end];
   const key = placeKey(places);
-  if (key !== state.mapKey) {
-    state.mapKey = key;
-    state.selectedDay = undefined;
-    tripMap.zoomTo(undefined);
-  }
-  const legs = state.routes.get(key);
-  tripMap.show(places, legs ?? straightLegs(places));
-  if (legs !== undefined) return;
+  const line = state.routes.get(key);
+  tripMap.show(
+    trip.start,
+    plan.stops.map((s) => s.place),
+    trip.end,
+    line ?? undefined,
+  );
+  if (line !== undefined) return;
   state.routes.set(key, null);
   api
     .route(places)
-    .then(({ geometry, legMiles }) => {
-      const split = splitRoute(geometry, legMiles);
-      state.routes.set(key, split.length === places.length - 1 ? split : null);
-      if (state.tab === "days" && state.plan) showMap(state.plan);
+    .then(({ geometry }) => {
+      state.routes.set(key, geometry);
+      if (state.tab === "map" && state.plan) showMap(state.plan);
     })
     .catch((e: Error) => setFlash(`${e.message} The map shows straight lines between stops.`));
 }
