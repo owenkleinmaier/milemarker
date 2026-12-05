@@ -2,7 +2,9 @@ import type { Place, Trip } from "../core/types.ts";
 
 export type Draft = Omit<Trip, "start" | "end"> & { start?: Place; end?: Place; loop: boolean };
 
-const STORAGE_KEY = "milemarker.draft";
+const TRIPS_KEY = "milemarker.trips";
+const CURRENT_KEY = "milemarker.current";
+const OLD_KEY = "milemarker.draft";
 
 export const newId = () => crypto.randomUUID();
 
@@ -36,15 +38,70 @@ export function fromTrip(trip: Trip): Draft {
   return { ...trip, loop };
 }
 
-export function saveDraft(draft: Draft): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+type Saved = { draft: Draft; updatedAt: string };
+export type TripSummary = {
+  id: string;
+  name: string;
+  startDate: string;
+  stops: number;
+  updatedAt: string;
+};
+
+function readAll(store: Storage): Record<string, Saved> {
+  try {
+    const raw = store.getItem(TRIPS_KEY);
+    const all = raw ? (JSON.parse(raw) as Record<string, Saved>) : {};
+    const old = store.getItem(OLD_KEY);
+    if (old) {
+      const draft = JSON.parse(old) as Draft;
+      all[draft.id] ??= { draft, updatedAt: new Date(0).toISOString() };
+      store.setItem(TRIPS_KEY, JSON.stringify(all));
+      store.setItem(CURRENT_KEY, draft.id);
+      store.removeItem(OLD_KEY);
+    }
+    return all;
+  } catch {
+    return {};
+  }
 }
 
-export function loadDraft(): Draft {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...emptyDraft(), ...(JSON.parse(raw) as Draft) } : emptyDraft();
-  } catch {
-    return emptyDraft();
-  }
+const touched = (d: Draft) => Boolean(d.start || d.end || d.stops.length);
+
+export function saveDraft(draft: Draft, store: Storage = localStorage, now = new Date()): void {
+  store.setItem(CURRENT_KEY, draft.id);
+  if (!touched(draft)) return;
+  const all = readAll(store);
+  all[draft.id] = { draft, updatedAt: now.toISOString() };
+  store.setItem(TRIPS_KEY, JSON.stringify(all));
+}
+
+export function listTrips(store: Storage = localStorage): TripSummary[] {
+  return Object.values(readAll(store))
+    .map(({ draft, updatedAt }) => ({
+      id: draft.id,
+      name: draft.name,
+      startDate: draft.startDate,
+      stops: draft.stops.length,
+      updatedAt,
+    }))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export function openTrip(id: string, store: Storage = localStorage): Draft | undefined {
+  const saved = readAll(store)[id];
+  if (!saved) return undefined;
+  store.setItem(CURRENT_KEY, id);
+  return { ...emptyDraft(), ...saved.draft };
+}
+
+export function deleteTrip(id: string, store: Storage = localStorage): void {
+  const all = readAll(store);
+  delete all[id];
+  store.setItem(TRIPS_KEY, JSON.stringify(all));
+}
+
+export function loadDraft(store: Storage = localStorage): Draft {
+  readAll(store); // moves an old single draft into the list first
+  const id = store.getItem(CURRENT_KEY);
+  return (id && openTrip(id, store)) || emptyDraft();
 }
