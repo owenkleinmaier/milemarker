@@ -80,3 +80,7 @@
 - One biome config at the root now lints web/ and eval/. Before, eval/ was never linted.
 - README has setup, run, test and a demo checklist. The checklist numbers were checked against the snapshots.
 - Final: web 89/89, server 41/41, e2e 3/3, lint clean. Eval unchanged: 88.0% optimal at 5-8 stops, 0 trips worse than manual.
+
+## live suggest eval
+- `npm run eval:suggest` with `claude-haiku-5-5`, run once on 2026-12-05 after the key was added. 11 suggest calls and 11 matrix calls, all 200 (real OSRM, no straight-line fallback). No key in the server log or the summary.
+- 51 stops proposed, 94.1% geocoded (3 not found, no other rejections). 4 of 5 trips fit, averaging 2.2 rounds. "Desert hikes and slot canyons" (Denver to Austin, 7 days, 8 h/day) was still late after 3 rounds, so the loop returned the closest plan, as designed. Results in `eval/suggest-summary.md`.
