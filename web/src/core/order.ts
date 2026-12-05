@@ -55,8 +55,12 @@ export function bruteForceOrder(
   return best;
 }
 
+// 2-opt from nearest neighbour and from the given order, so optimized is never worse than manual
 export function heuristicOrder(start: Place, stops: Stop[], end: Place, table: DriveTable): Stop[] {
-  return twoOpt(start, nearestNeighbor(start, stops, table), end, table);
+  const fromNearest = twoOpt(start, nearestNeighbor(start, stops, table), end, table);
+  const fromGiven = twoOpt(start, stops, end, table);
+  const cost = (s: Stop[]) => routeHours(start, s, end, table);
+  return cost(fromGiven) < cost(fromNearest) ? fromGiven : fromNearest;
 }
 
 function nearestNeighbor(start: Place, stops: Stop[], table: DriveTable): Stop[] {
