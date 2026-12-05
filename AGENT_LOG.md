@@ -89,3 +89,8 @@
 - CARTO's dark basemap now answers every tile with "API KEY REQUIRED". The e2e tests answer outside hosts with 204, so they never saw it. Switched to the standard OpenStreetMap tiles (no key, attribution kept), darkened with a CSS filter on the tile pane only, so markers and the route keep their colors.
 - Pin labels were off-center for two reasons. Leaflet's CSS loads after ours and reset `display` to block, so the selector is now `.leaflet-marker-icon.pin`. And stop markers had the class `stop`, which picked up the editor card's 10px padding, so they are now `via`.
 - Checked in the browser pane on the Pacific coast example: tiles load, and all 7 labels measure dead center (offset 0.0 px). No automated test: it is CSS plus a tile URL, and the e2e harness blocks outside hosts.
+
+## exact route on the map
+- The route line was rough because the server asked OSRM for `overview=simplified` (70 points for the Pacific trip). It now asks for `overview=full`: 55,079 points, rounded to 5 decimals (about 1 m). The response is about 1.2 MB and took 2.3 s the first time; it is cached for 24 h after that, and Leaflet thins the line at each zoom. Test first: it checks the request asks for full geometry and that coordinates are rounded. The recorded fixture stays simplified to keep the repo small; the response shape is the same.
+- Considered Google Directions. Not used: it needs a billed key, and Google's terms don't allow showing its routes on a non-Google map. OSRM full geometry follows the same OSM roads the tiles draw.
+- Checked in the browser pane: zoomed near Redwood, the line follows US-199 and CA-299.
