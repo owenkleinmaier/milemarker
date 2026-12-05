@@ -1,24 +1,32 @@
 import "./theme.css";
 import "./app.css";
-import { type DriveTable, StraightLineProvider } from "../core/drive.ts";
+import { type DriveTable, type DriveTimeProvider, StraightLineProvider } from "../core/drive.ts";
 import { prettyDate } from "../core/format.ts";
 import { exportFileName, exportTrip, importTrip } from "../core/io.ts";
 import { type Plan, planTrip } from "../core/plan.ts";
+import type { Issue, Place } from "../core/types.ts";
 import { h } from "./dom.ts";
 import { renderEditor } from "./editor.ts";
 import { createMap, type TripMap } from "./map.ts";
 import { type Draft, emptyDraft, fromTrip, loadDraft, saveDraft, toTrip } from "./state.ts";
+import { renderSuggest } from "./suggest.ts";
 import { renderBudget, renderCalendar, renderDayList, renderIssues } from "./views.ts";
 
 type Tab = "days" | "calendar" | "map" | "budget";
+type Mode = "plan" | "suggest";
+
+const straightLine = new StraightLineProvider();
 
 const state = {
+  mode: "plan" as Mode,
   draft: loadDraft(),
-  table: new StraightLineProvider() as DriveTable,
+  provider: straightLine as DriveTimeProvider,
+  table: straightLine as DriveTable,
+  tableKey: "",
+  tableNotice: undefined as Issue | undefined,
   livePrices: undefined as Record<string, number> | undefined,
   tab: "days" as Tab,
   plan: null as Plan | null,
-  notice: "",
 };
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -30,6 +38,14 @@ const tabBar = h("nav", { class: "tabs" });
 const output = h("div", { class: "output" });
 const mapBox = h("div", { class: "map", "data-testid": "map" });
 const flash = h("div", { class: "flash", "data-testid": "flash" });
+const planView = h(
+  "main",
+  { class: "layout" },
+  editorPane,
+  h("section", { class: "results" }, summary, tabBar, output, mapBox),
+);
+const suggestView = h("main", { class: "layout single" });
+const modeNav = h("nav", { class: "toggles" });
 let tripMap: TripMap | undefined;
 
 function setFlash(message: string) {
@@ -66,35 +82,59 @@ fileInput.addEventListener("change", async () => {
 
 function loadTrip(draft: Draft) {
   state.draft = draft;
+  setMode("plan");
   renderEditorPane();
   replan();
 }
 
-const header = h(
-  "header",
-  { class: "top" },
-  h("h1", {}, "milemarker"),
-  h(
-    "div",
-    { class: "actions" },
-    h("button", { "data-testid": "new", onclick: () => loadTrip(emptyDraft()) }, "new"),
-    h("button", { "data-testid": "import", onclick: () => fileInput.click() }, "import"),
-    h("button", { "data-testid": "export", onclick: exportCurrent }, "export"),
-    fileInput,
-  ),
-);
+function setMode(mode: Mode) {
+  state.mode = mode;
+  planView.hidden = mode !== "plan";
+  suggestView.hidden = mode !== "suggest";
+  modeNav.replaceChildren(
+    ...(["plan", "suggest"] as const).map((m) =>
+      h(
+        "button",
+        {
+          class: m === mode ? "toggle active" : "toggle",
+          "data-testid": `mode-${m}`,
+          onclick: () => setMode(m),
+        },
+        m,
+      ),
+    ),
+  );
+}
 
 app.append(
-  header,
-  flash,
   h(
-    "main",
-    { class: "layout" },
-    editorPane,
-    h("section", { class: "results" }, summary, tabBar, output, mapBox),
+    "header",
+    { class: "top" },
+    h("h1", {}, "milemarker"),
+    modeNav,
+    h(
+      "div",
+      { class: "actions" },
+      h("button", { "data-testid": "new", onclick: () => loadTrip(emptyDraft()) }, "new"),
+      h("button", { "data-testid": "import", onclick: () => fileInput.click() }, "import"),
+      h("button", { "data-testid": "export", onclick: exportCurrent }, "export"),
+      fileInput,
+    ),
   ),
+  flash,
+  planView,
+  suggestView,
 );
 setFlash("");
+suggestView.append(
+  renderSuggest({
+    provider: () => state.provider,
+    openInEditor: (trip) => {
+      loadTrip(fromTrip(trip));
+      setFlash("Draft opened in the editor. Optimized order is on; edit anything.");
+    },
+  }),
+);
 
 function renderEditorPane() {
   editorPane.replaceChildren(
@@ -132,29 +172,21 @@ function renderSummary(plan: Plan | null) {
   const days = plan?.schedule?.days ?? [];
   const errors = plan?.issues.filter((i) => i.level === "error").length ?? 0;
   const last = days.at(-1);
+  if (!plan || !last) {
+    const msg = plan ? "Fix the errors below." : "Pick a start and an end to see a plan.";
+    summary.replaceChildren(h("span", { class: "muted" }, msg));
+    return;
+  }
+  const total = plan.budget ? `$${Math.round(plan.budget.total).toLocaleString("en-US")}` : "";
   summary.replaceChildren(
-    ...(plan && last
-      ? [
-          h("span", {}, h("span", { class: "num" }, days.length), " days"),
-          h("span", {}, "ends ", h("span", { class: "num" }, prettyDate(last.date))),
-          plan.budget
-            ? h(
-                "span",
-                {},
-                h(
-                  "span",
-                  { class: "num" },
-                  `$${Math.round(plan.budget.total).toLocaleString("en-US")}`,
-                ),
-              )
-            : null,
-          h(
-            "span",
-            { class: errors ? "bad" : "good" },
-            errors ? `${errors} error${errors > 1 ? "s" : ""}` : "fits",
-          ),
-        ].filter((x) => x !== null)
-      : [h("span", { class: "muted" }, "Pick a start and an end to see a plan.")]),
+    h("span", {}, h("span", { class: "num" }, days.length), " days"),
+    h("span", {}, "ends ", h("span", { class: "num" }, prettyDate(last.date))),
+    total ? h("span", { class: "num" }, total) : "",
+    h(
+      "span",
+      { class: errors ? "bad" : "good" },
+      errors ? `${errors} error${errors > 1 ? "s" : ""}` : "fits",
+    ),
   );
 }
 
@@ -169,10 +201,9 @@ function renderOutput() {
     return;
   }
   const view = { days: renderDayList, calendar: renderCalendar, budget: renderBudget }[state.tab];
+  const errors = plan.issues.filter((i) => i.level === "error");
   output.replaceChildren(
-    ...(state.tab !== "days" && plan.issues.length
-      ? [renderIssues(plan.issues.filter((i) => i.level === "error"))]
-      : []),
+    ...(state.tab !== "days" && errors.length ? [renderIssues(errors)] : []),
     view(plan),
   );
 }
@@ -189,13 +220,30 @@ function showMap(plan: Plan) {
   );
 }
 
+const placeKey = (places: Place[]) => places.map((p) => `${p.lat},${p.lon}`).join("|");
+
+// fetches drive times only when the set of places changes, then re-plans
+async function refreshTable(places: Place[]) {
+  const key = placeKey(places);
+  if (key === state.tableKey) return;
+  state.tableKey = key;
+  const table = await state.provider.table(places);
+  if (state.tableKey !== key) return;
+  state.table = table;
+  replan();
+}
+
 function replan() {
   saveDraft(state.draft);
   const trip = toTrip(state.draft);
-  state.plan = trip ? planTrip(trip, state.table, state.livePrices) : null;
+  if (trip) void refreshTable([trip.start, ...trip.stops.map((s) => s.place), trip.end]);
+  const plan = trip ? planTrip(trip, state.table, state.livePrices) : null;
+  if (plan && state.tableNotice) plan.issues.push(state.tableNotice);
+  state.plan = plan;
   renderSummary(state.plan);
   renderOutput();
 }
 
+setMode("plan");
 renderEditorPane();
 replan();

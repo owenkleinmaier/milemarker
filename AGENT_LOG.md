@@ -44,3 +44,12 @@
 - Not test-first: the UI and the e2e tests were written in the same step, and the e2e tests passed on their first run. They were never seen failing.
 - Checked screenshots headless (`npm --prefix web run shots`). Fixed from what they showed: per-row fade animation made rows look faded on every keystroke, drive rows repeated "X -> Y", multi-day drives now show "2 of 4", results pane is sticky.
 - Biome: turned off `noDescendingSpecificity` for CSS (cascade order is intentional).
+
+## phase 5: geocoding + suggest
+- Model: `claude-haiku-5-5` (cheapest current), overridable with `LLM_MODEL`. Tool use is `tool_choice: auto` + `strict: true` + a prompt naming the tool, so it still works if `LLM_MODEL` points at a model that rejects forced tool choice (Opus 5.5, Sonnet 5.5).
+- Nominatim: recorded real responses for 10 US queries + 3 unrestricted (tests/fixtures/nominatim, `scripts/record_nominatim.py`). Rate limit is an async lock + monotonic clock; tested with a fake clock (sleeps of 1.0 s between calls). Responses cached 24 h.
+- Found while recording: an unrestricted search for "Banff National Park, MT" returns nothing, while "Banff National Park" alone returns Canada. The outside-US check searches the bare name. Unrestricted results carry a country code, not a state ("CA" = Canada), so that path returns only `country_of()`.
+- Reachable rule as in PLAN.md: road(start, stop) + road(stop, end) <= tripDays x maxDrive x 55, road = haversine x 1.3.
+- Server tests written first (collection failed on missing modules), then 23/23 pass: 5 parks accepted, Crystal Dragon not-found, Banff outside-us (by state, and by geocode with a wrong US state), Acadia on a 4-day Seattle loop too-far (limit 1,760 mi), duplicate kept once, days 0 rejected, malformed -> one retry -> clear error, no key -> 503 with a message.
+- TS suggest loop tests first (missing module), then 5/5: fits in 1 round; errors and previous stops sent back; a fake LLM that never fixes it stops at 3 and returns the closest plan (fewest errors, then fewest days over).
+- e2e 3/3 (suggest flow mocked). Web unit 76/76. Live LLM not run: no ANTHROPIC_API_KEY.

@@ -523,3 +523,34 @@ details summary {
   cursor: pointer;
   margin-bottom: 6px;
 }
+
+.layout.single {
+  grid-template-columns: minmax(0, 760px);
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--deep);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  resize: vertical;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--sage);
+}
+
+.suggest-status {
+  margin: 14px 0;
+  color: var(--text-2);
+}
+
+.rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

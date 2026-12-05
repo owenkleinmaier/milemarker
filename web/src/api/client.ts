@@ -1,3 +1,4 @@
+import type { SuggestApiRequest, SuggestResponse } from "../core/suggestLoop.ts";
 import type { Place } from "../core/types.ts";
 
 export class ApiError extends Error {}
@@ -36,4 +37,5 @@ export const api = {
     call<{ prices: Record<string, { price: number; source: string; asOf: string }> }>(
       "/api/gas-prices",
     ),
+  suggest: (req: SuggestApiRequest) => call<SuggestResponse>("/api/suggest", post(req)),
 };
