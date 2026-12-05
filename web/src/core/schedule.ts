@@ -1,5 +1,5 @@
 import { addDays } from "./dates.ts";
-import type { DriveTable } from "./drive.ts";
+import { type DriveTable, NoRouteError } from "./drive.ts";
 import type { Place, Stop, Trip } from "./types.ts";
 
 export type Drive = { from: Place; to: Place; hours: number; miles: number };
@@ -39,7 +39,13 @@ export function schedule(trip: Trip, stops: Stop[], table: DriveTable): Schedule
     return n;
   };
 
-  const legBetween = (from: Place, to: Place): Drive => ({ from, to, ...table.leg(from, to) });
+  const legBetween = (from: Place, to: Place): Drive => {
+    const leg = table.leg(from, to);
+    if (!Number.isFinite(leg.hours) || leg.hours < 0 || !Number.isFinite(leg.miles)) {
+      throw new NoRouteError(from, to);
+    }
+    return { from, to, ...leg };
+  };
 
   let here = trip.start;
   stops.forEach((stop, stopIndex) => {

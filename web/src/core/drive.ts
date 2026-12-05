@@ -8,6 +8,12 @@ export interface DriveTimeProvider {
   table(places: Place[]): Promise<DriveTable>;
 }
 
+export class NoRouteError extends Error {
+  constructor(from: Place, to: Place) {
+    super(`No drive route found from ${from.name} to ${to.name}.`);
+  }
+}
+
 const EARTH_RADIUS_MILES = 3958.8;
 export const ROAD_FACTOR = 1.3;
 export const STRAIGHT_LINE_MPH = 55;
@@ -48,7 +54,7 @@ export class FixedMatrixProvider implements DriveTable, DriveTimeProvider {
   leg(from: Place, to: Place): Leg {
     if (from.name === to.name) return { hours: 0, miles: 0 };
     const h = this.hours[`${from.name}>${to.name}`] ?? this.hours[`${to.name}>${from.name}`];
-    if (h === undefined) throw new Error(`No drive time for ${from.name} to ${to.name}`);
+    if (h === undefined) throw new NoRouteError(from, to);
     return { hours: h, miles: h * FIXED_MPH };
   }
 

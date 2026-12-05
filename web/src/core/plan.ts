@@ -1,5 +1,5 @@
 import { type Budget, budget } from "./budget.ts";
-import type { DriveTable } from "./drive.ts";
+import { type DriveTable, NoRouteError } from "./drive.ts";
 import { orderStops } from "./order.ts";
 import { type Schedule, schedule } from "./schedule.ts";
 import type { Issue, Stop, Trip } from "./types.ts";
@@ -18,8 +18,16 @@ export function planTrip(trip: Trip, table: DriveTable, livePrices?: Record<stri
   const bad = inputIssues(trip);
   if (bad.length > 0) return { stops: trip.stops, schedule: null, budget: null, issues: bad };
 
-  const stops = orderStops(trip, table);
-  const days = schedule(trip, stops, table);
+  let stops: Stop[];
+  let days: Schedule;
+  try {
+    stops = orderStops(trip, table);
+    days = schedule(trip, stops, table);
+  } catch (e) {
+    if (!(e instanceof NoRouteError)) throw e;
+    const issue: Issue = { level: "error", code: "no-route", message: e.message };
+    return { stops: trip.stops, schedule: null, budget: null, issues: [issue] };
+  }
   const cost = budget(trip, days, livePrices);
   const issues = [...planIssues(trip, stops, table, days, cost), ...cost.notices].sort(
     (a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level],
