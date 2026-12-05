@@ -43,6 +43,7 @@ def main() -> None:
         body = client.get(OSRM + path, params={"annotations": "duration,distance"}).json()
         save("osrm-table", path, body)
         path = f"/route/v1/driving/{coords(PACIFIC)}"
+        # simplified keeps the fixture small (the app asks for full); the response shape is the same
         params = {"overview": "simplified", "geometries": "geojson"}
         save("osrm-route", path, client.get(OSRM + path, params=params).json())
         key = os.environ.get("EIA_API_KEY") or "DEMO_KEY"

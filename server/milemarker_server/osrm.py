@@ -7,6 +7,7 @@ from .models import Point, UpstreamError
 
 DAY = 86_400
 METERS_PER_MILE = 1609.344
+ROUTE_PARAMS = {"overview": "full", "geometries": "geojson"}
 
 
 def _coords(points: list[Point]) -> str:
@@ -52,10 +53,12 @@ class Router:
 
     async def route(self, points: list[Point]) -> dict[str, Any]:
         path = f"/route/v1/driving/{_coords(points)}"
-        body = await self._get(path, {"overview": "simplified", "geometries": "geojson"})
+        body = await self._get(path, ROUTE_PARAMS)
         best = body["routes"][0]
         return {
-            "geometry": [[lat, lon] for lon, lat in best["geometry"]["coordinates"]],
+            "geometry": [
+                [round(lat, 5), round(lon, 5)] for lon, lat in best["geometry"]["coordinates"]
+            ],
             "hours": best["duration"] / 3600,
             "miles": best["distance"] / METERS_PER_MILE,
         }

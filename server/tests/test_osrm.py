@@ -80,3 +80,20 @@ def test_osrm_400_with_no_segment_says_couldnt_connect():
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     with pytest.raises(UpstreamError, match="couldn't connect"):
         asyncio.run(make_router(client).matrix(PACIFIC[:2]))
+
+
+def test_route_asks_for_full_road_geometry_rounded_to_5_decimals():
+    import httpx
+
+    seen: list[httpx.Request] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append(req)
+        coords = [[-122.123456789, 47.987654321], [-97.7437, 30.2711]]
+        route = {"geometry": {"coordinates": coords}, "duration": 3600, "distance": 1609.344}
+        return httpx.Response(200, json={"code": "Ok", "routes": [route]})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    r = asyncio.run(make_router(client).route(PACIFIC[:2]))
+    assert seen[0].url.params["overview"] == "full"
+    assert r["geometry"][0] == [47.98765, -122.12346]
