@@ -206,9 +206,9 @@ function renderOutput() {
     return;
   }
   const view = { days: renderDayList, calendar: renderCalendar, budget: renderBudget }[state.tab];
-  const errors = plan.issues.filter((i) => i.level === "error");
+  const pinned = plan.issues.filter((i) => i.level !== "warning");
   output.replaceChildren(
-    ...(state.tab !== "days" && errors.length ? [renderIssues(errors)] : []),
+    ...(state.tab !== "days" && pinned.length ? [renderIssues(pinned)] : []),
     view(plan),
   );
 }
@@ -233,7 +233,7 @@ function showMap(plan: Plan) {
     .route(places)
     .then(({ geometry }) => {
       state.routes.set(key, geometry);
-      if (state.tab === "map") showMap(plan);
+      if (state.tab === "map" && state.plan) showMap(state.plan);
     })
     .catch((e: Error) => setFlash(`${e.message} The map shows straight lines between stops.`));
 }
