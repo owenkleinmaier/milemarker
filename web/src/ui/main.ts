@@ -11,6 +11,7 @@ import { renderAddStop } from "./addStop.ts";
 import { h, openModal } from "./dom.ts";
 import { renderEditor } from "./editor.ts";
 import { icon } from "./icons.ts";
+import { logo } from "./logo.ts";
 import { createMap, type TripMap } from "./map.ts";
 import {
   type Draft,
@@ -153,7 +154,7 @@ app.append(
   h(
     "header",
     { class: "top" },
-    h("h1", {}, "milemarker"),
+    logo(),
     h(
       "div",
       { class: "actions" },

@@ -130,3 +130,8 @@
 - Reverted the three commits for the combined view: the UI, the route split in `core/route.ts` with its 6 tests, and `legMiles` on the server with its test. The split only existed for click-to-zoom, so keeping it would have been dead code.
 - Checked in the browser pane: days, calendar, map and budget tabs are back, and the map shows the full road route.
 - web 105/105, server 47/47, e2e 5/5, lint clean.
+
+## logo (your pick: the mile post)
+- Header: a sage sign with "mm" on a post, then "mile" in cream and "marker" in sage, as an inline SVG drawn with the theme variables (`ui/logo.ts`).
+- Favicon `web/public/favicon.svg`: the same sign and post, with two bars in place of "mm" because text in a 16 px icon can't load the font.
+- Checked in the browser pane: the header renders, and /favicon.svg serves as image/svg+xml. web 105/105, e2e 5/5, lint clean.
