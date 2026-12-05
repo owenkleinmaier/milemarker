@@ -9,7 +9,7 @@
     "e2e": "vitest run --config vitest.e2e.config.ts --reporter=dot",
     "shots": "node --disable-warning=ExperimentalWarning e2e/shot.ts",
     "typecheck": "tsc -p .",
-    "lint": "biome check . && tsc -p ."
+    "lint": "biome check .. && tsc -p ."
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",

@@ -1,14 +1,14 @@
 {
-  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "$schema": "./web/node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
     "includes": [
-      "src/**",
-      "test/**",
-      "e2e/**",
-      "../eval/*.ts",
-      "*.ts",
-      "*.json",
-      "!package-lock.json"
+      "web/src/**",
+      "web/test/**",
+      "web/e2e/**",
+      "web/*.ts",
+      "web/*.json",
+      "!web/package-lock.json",
+      "eval/*.ts"
     ]
   },
   "formatter": {

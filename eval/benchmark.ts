@@ -62,7 +62,7 @@ function timeMs(n: number, order: typeof bruteForceOrder): number {
 const gaps = rows.map((r) => pct(r.heuristic, r.brute));
 const matches = gaps.filter((g) => g < 1e-6).length;
 const saved = rows.map((r) => r.manual - r.brute);
-const savedPct = rows.map((r) => (r.manual - r.brute) / r.manual * 100);
+const savedPct = rows.map((r) => ((r.manual - r.brute) / r.manual) * 100);
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const fmt = (x: number, d = 2) => x.toFixed(d);
 
@@ -100,7 +100,10 @@ ${byN.join("\n")}
 ## optimized vs manual
 
 - mean drive hours saved: ${fmt(mean(saved), 1)} h per trip (${fmt(mean(savedPct), 1)}%)
-- total saved over ${TRIPS} trips: ${fmt(saved.reduce((a, b) => a + b, 0), 0)} h
+- total saved over ${TRIPS} trips: ${fmt(
+  saved.reduce((a, b) => a + b, 0),
+  0,
+)} h
 
 ## timing (mean of ${TIMING_RUNS} runs, ${process.version}, ${process.platform}/${process.arch})
 
