@@ -671,3 +671,43 @@ textarea:focus {
 .tabs[hidden] {
   display: none;
 }
+
+.days-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.days-map .map {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: calc(100vh - 150px);
+  min-height: 360px;
+}
+
+.days-map .day {
+  cursor: pointer;
+  transition: background var(--ease);
+}
+
+.days-map .day:hover {
+  background: var(--card);
+}
+
+.days-map .day.selected {
+  background: var(--highlight);
+}
+
+@media (max-width: 1200px) {
+  .days-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .days-map .map {
+    order: -1;
+    height: 320px;
+    min-height: 0;
+  }
+}

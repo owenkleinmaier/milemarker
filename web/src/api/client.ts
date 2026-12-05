@@ -32,7 +32,10 @@ export const api = {
   geocode: (q: string) => call<{ results: Place[] }>(`/api/geocode?q=${encodeURIComponent(q)}`),
   matrix: (places: Place[]) => call<Matrix>("/api/matrix", post({ points: coords(places) })),
   route: (places: Place[]) =>
-    call<{ geometry: [number, number][] }>("/api/route", post({ points: coords(places) })),
+    call<{ geometry: [number, number][]; legMiles: number[] }>(
+      "/api/route",
+      post({ points: coords(places) }),
+    ),
   gasPrices: () =>
     call<{ prices: Record<string, { price: number; source: string; asOf: string }> }>(
       "/api/gas-prices",
