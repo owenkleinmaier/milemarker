@@ -1,5 +1,6 @@
 import type { Stop } from "../core/types.ts";
 import { h, optionalNumber, optionalText } from "./dom.ts";
+import { icon } from "./icons.ts";
 import { placePicker } from "./placePicker.ts";
 import { type Draft, newId } from "./state.ts";
 
@@ -266,20 +267,41 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
         { class: "stop-head" },
         h("span", { class: "num" }, i + 1),
         h("strong", {}, `${stop.place.name}, ${stop.place.state}`),
+        stop.suggested
+          ? h(
+              "span",
+              { class: "ai-mark", title: "suggested by AI", "data-testid": "ai-mark" },
+              icon.ai(13),
+            )
+          : null,
         h(
           "span",
           { class: "stop-tools" },
-          h("button", { title: "move up", disabled: i === 0, onclick: () => move(i, -1) }, "↑"),
+          h(
+            "button",
+            {
+              title: "move up",
+              "aria-label": "move up",
+              disabled: i === 0,
+              onclick: () => move(i, -1),
+            },
+            icon.up(13),
+          ),
           h(
             "button",
             {
               title: "move down",
+              "aria-label": "move down",
               disabled: i === draft.stops.length - 1,
               onclick: () => move(i, 1),
             },
-            "↓",
+            icon.down(13),
           ),
-          h("button", { title: "remove", onclick: () => remove(i) }, "×"),
+          h(
+            "button",
+            { title: "remove", "aria-label": "remove", onclick: () => remove(i) },
+            icon.close(13),
+          ),
         ),
       ),
       h(
@@ -383,6 +405,7 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
         title: ready ? undefined : "Pick a start and an end first",
         onclick: actions.suggestStop,
       },
+      icon.ai(),
       "suggest a stop",
     ),
   );

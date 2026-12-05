@@ -4,6 +4,7 @@ import { prettyDate } from "../core/format.ts";
 import { MAX_ROUNDS, type Round, runSuggest, type SuggestForm } from "../core/suggestLoop.ts";
 import type { Place, Trip } from "../core/types.ts";
 import { h, optionalNumber } from "./dom.ts";
+import { icon } from "./icons.ts";
 import { placePicker } from "./placePicker.ts";
 import { today } from "./state.ts";
 import { renderIssues } from "./views.ts";
@@ -32,7 +33,12 @@ export function renderSuggest(opts: {
   };
   const status = h("div", { class: "suggest-status", "data-testid": "suggest-status" });
   const roundsBox = h("div", { class: "rounds" });
-  const button = h("button", { class: "primary", "data-testid": "suggest-go" }, "suggest stops");
+  const button = h(
+    "button",
+    { class: "primary ai", "data-testid": "suggest-go" },
+    icon.ai(),
+    "suggest stops",
+  );
 
   const input = (type: string, value: string, set: (v: string) => void, testId: string) => {
     const el = h("input", { type, value, "data-testid": testId });

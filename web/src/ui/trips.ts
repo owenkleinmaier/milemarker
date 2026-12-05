@@ -1,5 +1,6 @@
 import { prettyDate } from "../core/format.ts";
 import { h } from "./dom.ts";
+import { icon } from "./icons.ts";
 import { deleteTrip, listTrips } from "./state.ts";
 
 export function renderTrips(opts: { currentId: string; open: (id: string) => void }): HTMLElement {
@@ -33,7 +34,7 @@ export function renderTrips(opts: { currentId: string; open: (id: string) => voi
                 h(
                   "button",
                   {
-                    class: "icon",
+                    class: "icon-only",
                     "aria-label": `delete ${t.name}`,
                     "data-testid": "trip-delete",
                     onclick: () => {
@@ -42,7 +43,7 @@ export function renderTrips(opts: { currentId: string; open: (id: string) => voi
                       render();
                     },
                   },
-                  "×",
+                  icon.trash(14),
                 ),
               ),
             ),

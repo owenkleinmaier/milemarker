@@ -41,6 +41,10 @@ input {
 }
 
 button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -249,8 +253,9 @@ input[type="date"] {
   gap: 4px;
 }
 
-.stop-tools button {
-  padding: 0 7px;
+.stop-tools button,
+button.icon-only {
+  padding: 4px 5px;
 }
 
 .results {
@@ -620,4 +625,45 @@ textarea:focus {
 .editor [data-testid="suggest-stop"] {
   width: 100%;
   margin-top: 4px;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.ai > .icon,
+.ai-mark {
+  color: var(--mustard);
+}
+
+.ai-mark {
+  display: inline-flex;
+}
+
+.modal-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.welcome {
+  max-width: 460px;
+  margin: 48px auto;
+  text-align: center;
+  color: var(--sage);
+  animation: fade-in 300ms ease;
+}
+
+.welcome h2 {
+  margin: 10px 0 6px;
+  color: var(--text);
+}
+
+.welcome p {
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+.welcome .actions {
+  justify-content: center;
 }

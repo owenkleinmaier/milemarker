@@ -10,11 +10,13 @@ import type { Issue, Place } from "../core/types.ts";
 import { renderAddStop } from "./addStop.ts";
 import { h, openModal } from "./dom.ts";
 import { renderEditor } from "./editor.ts";
+import { icon } from "./icons.ts";
 import { createMap, type TripMap } from "./map.ts";
 import {
   type Draft,
   emptyDraft,
   fromTrip,
+  listTrips,
   loadDraft,
   openTrip,
   saveDraft,
@@ -124,6 +126,7 @@ function showSuggest() {
       },
     }),
     "suggest-modal",
+    icon.ai(16),
   );
 }
 
@@ -144,6 +147,7 @@ function showAddStop() {
       },
     }),
     "add-stop-modal",
+    icon.ai(16),
   );
 }
 
@@ -155,15 +159,26 @@ app.append(
     h(
       "div",
       { class: "actions" },
-      h("button", { "data-testid": "trips", onclick: showTrips }, "trips"),
+      h("button", { "data-testid": "trips", onclick: showTrips }, icon.trips(), "trips"),
       h(
         "button",
-        { class: "primary", "data-testid": "suggest", onclick: showSuggest },
+        { class: "primary ai", "data-testid": "suggest", onclick: showSuggest },
+        icon.ai(),
         "suggest a trip",
       ),
-      h("button", { "data-testid": "new", onclick: () => loadTrip(emptyDraft()) }, "new"),
-      h("button", { "data-testid": "import", onclick: () => fileInput.click() }, "import"),
-      h("button", { "data-testid": "export", onclick: exportCurrent }, "export"),
+      h(
+        "button",
+        { "data-testid": "new", onclick: () => loadTrip(emptyDraft()) },
+        icon.new(),
+        "new",
+      ),
+      h(
+        "button",
+        { "data-testid": "import", onclick: () => fileInput.click() },
+        icon.import(),
+        "import",
+      ),
+      h("button", { "data-testid": "export", onclick: exportCurrent }, icon.export(), "export"),
       fileInput,
     ),
   ),
@@ -199,6 +214,7 @@ function renderTabs() {
             renderOutput();
           },
         },
+        icon[t](),
         t,
       ),
     ),
@@ -210,8 +226,7 @@ function renderSummary(plan: Plan | null) {
   const errors = plan?.issues.filter((i) => i.level === "error").length ?? 0;
   const last = days.at(-1);
   if (!plan || !last) {
-    const msg = plan ? "Fix the errors below." : "Pick a start and an end to see a plan.";
-    summary.replaceChildren(h("span", { class: "muted" }, msg));
+    summary.replaceChildren(plan ? h("span", { class: "muted" }, "Fix the errors below.") : "");
     return;
   }
   const total = plan.budget ? `$${Math.round(plan.budget.total).toLocaleString("en-US")}` : "";
@@ -231,7 +246,8 @@ function renderOutput() {
   renderTabs();
   const plan = state.plan;
   mapBox.hidden = state.tab !== "map";
-  if (!plan) return output.replaceChildren();
+  tabBar.hidden = !plan;
+  if (!plan) return output.replaceChildren(welcome());
   if (state.tab === "map") {
     output.replaceChildren();
     showMap(plan);
@@ -242,6 +258,33 @@ function renderOutput() {
   output.replaceChildren(
     ...(state.tab !== "days" && pinned.length ? [renderIssues(pinned)] : []),
     view(plan),
+  );
+}
+
+function welcome() {
+  return h(
+    "div",
+    { class: "welcome", "data-testid": "welcome" },
+    icon.route(28),
+    h("h2", {}, "where to?"),
+    h(
+      "p",
+      { class: "muted" },
+      "Pick where you're leaving from and where you're headed. Add stops and how many days at each, and the plan fills in here, day by day.",
+    ),
+    h(
+      "div",
+      { class: "actions" },
+      h(
+        "button",
+        { class: "primary ai", onclick: showSuggest },
+        icon.ai(),
+        "or let AI suggest a trip",
+      ),
+      listTrips().length
+        ? h("button", { onclick: showTrips }, icon.trips(), "open a saved trip")
+        : null,
+    ),
   );
 }
 

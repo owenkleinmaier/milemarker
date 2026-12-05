@@ -48,5 +48,9 @@ test("suggest a stop for the current trip and add it", async () => {
   const stops = await page.$$eval('[data-testid="stop"]', (els) => els.map((e) => e.textContent));
   expect(stops).toHaveLength(2);
   expect(stops[0]).toContain("Crater Lake");
+  const marks = await page.$$eval('[data-testid="stop"]', (els) =>
+    els.map((e) => e.querySelector('[data-testid="ai-mark"]') !== null),
+  );
+  expect(marks).toEqual([true, false]);
   expect((await dayTexts(page)).some((d) => d.includes("Crater Lake"))).toBe(true);
 });

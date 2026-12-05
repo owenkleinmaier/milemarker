@@ -1,3 +1,5 @@
+import { icon } from "./icons.ts";
+
 type Child = Node | string | number | null | undefined | false;
 type AttrValue = string | number | boolean | undefined | ((e: Event) => void);
 
@@ -28,15 +30,24 @@ export function optionalText(value: string): string | undefined {
   return value.trim() === "" ? undefined : value;
 }
 
-export function openModal(title: string, body: HTMLElement, testId: string): () => void {
+export function openModal(
+  title: string,
+  body: HTMLElement,
+  testId: string,
+  titleIcon?: SVGElement,
+): () => void {
   const dialog = h("dialog", { class: "modal", "data-testid": testId });
   const close = () => dialog.close();
   dialog.append(
     h(
       "div",
       { class: "modal-head" },
-      h("h2", {}, title),
-      h("button", { "aria-label": "close", "data-testid": "modal-close", onclick: close }, "close"),
+      h("h2", { class: titleIcon ? "ai" : undefined }, titleIcon, title),
+      h(
+        "button",
+        { class: "icon-only", "aria-label": "close", "data-testid": "modal-close", onclick: close },
+        icon.close(16),
+      ),
     ),
     body,
   );

@@ -6,6 +6,7 @@ import { prettyDate } from "../core/format.ts";
 import type { Rejection, SuggestedStop } from "../core/suggestLoop.ts";
 import type { Trip } from "../core/types.ts";
 import { h } from "./dom.ts";
+import { icon } from "./icons.ts";
 
 export function renderAddStop(opts: {
   trip: Trip;
@@ -24,7 +25,12 @@ export function renderAddStop(opts: {
     placeholder: "a hot spring, a good barbecue town, somewhere to hike",
     "data-testid": "add-stop-interests",
   });
-  const button = h("button", { class: "primary", "data-testid": "add-stop-go" }, "suggest stops");
+  const button = h(
+    "button",
+    { class: "primary ai", "data-testid": "add-stop-go" },
+    icon.ai(),
+    "suggest stops",
+  );
   const status = h("div", { class: "suggest-status", "data-testid": "add-stop-status" });
   const list = h("ul", { class: "candidates" });
 
@@ -66,6 +72,7 @@ export function renderAddStop(opts: {
                   render();
                 },
               },
+              icon.new(),
               "add",
             ),
           ),
