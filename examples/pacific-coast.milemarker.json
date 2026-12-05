@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "id": "pacific",
+  "name": "Pacific coast parks",
+  "startDate": "2027-06-01",
+  "start": {
+    "name": "Seattle",
+    "lat": 47.6038,
+    "lon": -122.33,
+    "state": "WA"
+  },
+  "end": {
+    "name": "Austin",
+    "lat": 30.2711,
+    "lon": -97.7437,
+    "state": "TX"
+  },
+  "arriveBy": "2027-06-24",
+  "budget": 5000,
+  "stops": [
+    {
+      "id": "s1",
+      "place": {
+        "name": "Olympic National Park",
+        "lat": 47.793,
+        "lon": -123.537,
+        "state": "WA"
+      },
+      "days": 2
+    },
+    {
+      "id": "s2",
+      "place": {
+        "name": "Mount Rainier National Park",
+        "lat": 46.8523,
+        "lon": -121.7145,
+        "state": "WA"
+      },
+      "days": 1
+    },
+    {
+      "id": "s3",
+      "place": {
+        "name": "Crater Lake National Park",
+        "lat": 42.9315,
+        "lon": -122.1282,
+        "state": "OR"
+      },
+      "days": 1
+    },
+    {
+      "id": "s4",
+      "place": {
+        "name": "Redwood National Park",
+        "lat": 41.7728,
+        "lon": -124.0526,
+        "state": "CA"
+      },
+      "days": 2,
+      "note": "tall trees"
+    },
+    {
+      "id": "s5",
+      "place": {
+        "name": "Yosemite National Park",
+        "lat": 37.8378,
+        "lon": -119.5168,
+        "state": "CA"
+      },
+      "days": 3,
+      "earliest": "2027-06-10",
+      "lodgingPerNight": 180
+    }
+  ],
+  "orderMode": "manual",
+  "rules": {
+    "maxDriveHoursPerDay": 7,
+    "shortHopHours": 3
+  },
+  "costs": {
+    "gasPrice": 3.5,
+    "mpg": 30,
+    "lodgingPerNight": 120,
+    "foodPerDay": 45
+  }
+}

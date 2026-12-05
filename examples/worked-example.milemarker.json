@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "worked",
+  "name": "Worked example",
+  "startDate": "2027-06-01",
+  "start": {
+    "name": "Start",
+    "lat": 0,
+    "lon": 0,
+    "state": "WA"
+  },
+  "end": {
+    "name": "End",
+    "lat": 0,
+    "lon": 0,
+    "state": "TX"
+  },
+  "arriveBy": "2027-06-12",
+  "stops": [
+    {
+      "id": "s1",
+      "place": {
+        "name": "A",
+        "lat": 0,
+        "lon": 0,
+        "state": "OR"
+      },
+      "days": 2
+    },
+    {
+      "id": "s2",
+      "place": {
+        "name": "B",
+        "lat": 0,
+        "lon": 0,
+        "state": "CA"
+      },
+      "days": 1
+    },
+    {
+      "id": "s3",
+      "place": {
+        "name": "C",
+        "lat": 0,
+        "lon": 0,
+        "state": "NV"
+      },
+      "days": 3
+    }
+  ],
+  "orderMode": "manual",
+  "rules": {
+    "maxDriveHoursPerDay": 6,
+    "shortHopHours": 3
+  },
+  "costs": {
+    "gasPrice": 3.5,
+    "mpg": 30,
+    "lodgingPerNight": 40,
+    "foodPerDay": 30
+  }
+}

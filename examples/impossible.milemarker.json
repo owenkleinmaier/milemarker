@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "impossible",
+  "name": "Coast to coast in a weekend",
+  "startDate": "2027-06-01",
+  "start": {
+    "name": "Seattle",
+    "lat": 47.6038,
+    "lon": -122.33,
+    "state": "WA"
+  },
+  "end": {
+    "name": "Miami",
+    "lat": 25.7743,
+    "lon": -80.1937,
+    "state": "FL"
+  },
+  "arriveBy": "2027-06-03",
+  "budget": 500,
+  "stops": [
+    {
+      "id": "s1",
+      "place": {
+        "name": "Yellowstone National Park",
+        "lat": 44.428,
+        "lon": -110.5885,
+        "state": "WY"
+      },
+      "days": 2,
+      "latest": "2027-06-02"
+    }
+  ],
+  "orderMode": "manual",
+  "rules": {
+    "maxDriveHoursPerDay": 6,
+    "shortHopHours": 3
+  },
+  "costs": {
+    "gasPrice": 3.5,
+    "mpg": 30,
+    "lodgingPerNight": 120,
+    "foodPerDay": 45
+  }
+}

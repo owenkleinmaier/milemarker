@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "loop",
+  "name": "West Texas loop",
+  "startDate": "2027-03-12",
+  "start": {
+    "name": "Austin",
+    "lat": 30.2711,
+    "lon": -97.7437,
+    "state": "TX"
+  },
+  "end": {
+    "name": "Austin",
+    "lat": 30.2711,
+    "lon": -97.7437,
+    "state": "TX"
+  },
+  "stops": [
+    {
+      "id": "s1",
+      "place": {
+        "name": "Big Bend National Park",
+        "lat": 29.25,
+        "lon": -103.25,
+        "state": "TX"
+      },
+      "days": 2
+    },
+    {
+      "id": "s2",
+      "place": {
+        "name": "Carlsbad Caverns National Park",
+        "lat": 32.1479,
+        "lon": -104.5567,
+        "state": "NM"
+      },
+      "days": 1
+    },
+    {
+      "id": "s3",
+      "place": {
+        "name": "Marfa",
+        "lat": 30.3094,
+        "lon": -104.0206,
+        "state": "TX"
+      },
+      "days": 1
+    }
+  ],
+  "orderMode": "optimized",
+  "rules": {
+    "maxDriveHoursPerDay": 7,
+    "shortHopHours": 3
+  },
+  "costs": {
+    "gasPrice": 3.5,
+    "mpg": 30,
+    "lodgingPerNight": 120,
+    "foodPerDay": 45
+  }
+}

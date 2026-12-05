@@ -1,0 +1,136 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`fixture trips > impossible trip 1`] = `
+{
+  "budget": {
+    "food": "$630.00",
+    "gas": "$414.20",
+    "lodging": "$1,560.00",
+    "total": "$2,604.20",
+  },
+  "days": [
+    "2027-06-01 drive [Seattle>Yellowstone National Park 4.8 h]",
+    "2027-06-02 drive [Seattle>Yellowstone National Park 4.8 h]",
+    "2027-06-03 drive [Seattle>Yellowstone National Park 4.8 h]",
+    "2027-06-04 stop Yellowstone National Park 1",
+    "2027-06-05 stop Yellowstone National Park 2",
+    "2027-06-06 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-07 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-08 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-09 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-10 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-11 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-12 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-13 drive [Yellowstone National Park>Miami 5.6 h]",
+    "2027-06-14 drive [Yellowstone National Park>Miami 5.6 h]",
+  ],
+  "issues": [
+    "error late @2027-06-14: You reach Miami on Jun 14, 11 days late for Jun 3. Trimming stop days or driving up to 10 hours a day won't fit it; drop a stop or move your arrive-by date.",
+    "error over-budget: The trip costs about $2,604.20, $2,104.20 over your $500.00 budget.",
+    "warning too-late @2027-06-05: You're still at Yellowstone National Park on Jun 5, after its latest date of Jun 2.",
+  ],
+  "order": [
+    "Yellowstone National Park",
+  ],
+}
+`;
+
+exports[`fixture trips > pacific coast parks 1`] = `
+{
+  "budget": {
+    "food": "$765.00",
+    "gas": "$344.86",
+    "lodging": "$2,100.00",
+    "total": "$3,209.86",
+  },
+  "days": [
+    "2027-06-01 stop Olympic National Park 1 [Seattle>Olympic National Park 1.4 h]",
+    "2027-06-02 stop Olympic National Park 2",
+    "2027-06-03 stop Mount Rainier National Park 1 [Olympic National Park>Mount Rainier National Park 2.5 h]",
+    "2027-06-04 drive [Mount Rainier National Park>Crater Lake National Park 6.4 h]",
+    "2027-06-05 stop Crater Lake National Park 1",
+    "2027-06-06 stop Redwood National Park 1 [Crater Lake National Park>Redwood National Park 3 h]",
+    "2027-06-07 stop Redwood National Park 2",
+    "2027-06-08 drive [Redwood National Park>Yosemite National Park 4.3 h]",
+    "2027-06-09 drive [Redwood National Park>Yosemite National Park 4.3 h]",
+    "2027-06-10 stop Yosemite National Park 1",
+    "2027-06-11 stop Yosemite National Park 2",
+    "2027-06-12 stop Yosemite National Park 3",
+    "2027-06-13 drive [Yosemite National Park>Austin 6.4 h]",
+    "2027-06-14 drive [Yosemite National Park>Austin 6.4 h]",
+    "2027-06-15 drive [Yosemite National Park>Austin 6.4 h]",
+    "2027-06-16 drive [Yosemite National Park>Austin 6.4 h]",
+    "2027-06-17 drive [Yosemite National Park>Austin 6.4 h]",
+  ],
+  "issues": [],
+  "order": [
+    "Olympic National Park",
+    "Mount Rainier National Park",
+    "Crater Lake National Park",
+    "Redwood National Park",
+    "Yosemite National Park",
+  ],
+}
+`;
+
+exports[`fixture trips > texas loop 1`] = `
+{
+  "budget": {
+    "food": "$405.00",
+    "gas": "$148.34",
+    "lodging": "$960.00",
+    "total": "$1,513.34",
+  },
+  "days": [
+    "2027-03-12 drive [Austin>Big Bend National Park 4 h]",
+    "2027-03-13 drive [Austin>Big Bend National Park 4 h]",
+    "2027-03-14 stop Big Bend National Park 1",
+    "2027-03-15 stop Big Bend National Park 2",
+    "2027-03-16 stop Marfa 1 [Big Bend National Park>Marfa 2 h]",
+    "2027-03-17 drive [Marfa>Carlsbad Caverns National Park 3.1 h]",
+    "2027-03-18 stop Carlsbad Caverns National Park 1",
+    "2027-03-19 drive [Carlsbad Caverns National Park>Austin 5 h]",
+    "2027-03-20 drive [Carlsbad Caverns National Park>Austin 5 h]",
+  ],
+  "issues": [],
+  "order": [
+    "Big Bend National Park",
+    "Marfa",
+    "Carlsbad Caverns National Park",
+  ],
+}
+`;
+
+exports[`fixture trips > worked example 1`] = `
+{
+  "budget": {
+    "food": "$390.00",
+    "gas": "$230.42",
+    "lodging": "$480.00",
+    "total": "$1,100.42",
+  },
+  "days": [
+    "2027-06-01 stop A 1 [Start>A 2.5 h]",
+    "2027-06-02 stop A 2",
+    "2027-06-03 drive [A>B 5 h]",
+    "2027-06-04 stop B 1",
+    "2027-06-05 drive [B>C 5 h]",
+    "2027-06-06 drive [B>C 5 h]",
+    "2027-06-07 stop C 1",
+    "2027-06-08 stop C 2",
+    "2027-06-09 stop C 3",
+    "2027-06-10 drive [C>End 5.5 h]",
+    "2027-06-11 drive [C>End 5.5 h]",
+    "2027-06-12 drive [C>End 5.5 h]",
+    "2027-06-13 drive [C>End 5.5 h]",
+  ],
+  "issues": [
+    "error late @2027-06-13: You reach End on Jun 13, 1 day late for Jun 12. To fit, remove 1 stop day or raise max driving to 8 hours a day.",
+  ],
+  "order": [
+    "A",
+    "B",
+    "C",
+  ],
+}
+`;
