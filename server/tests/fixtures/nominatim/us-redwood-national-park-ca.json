@@ -1,0 +1,31 @@
+[
+ {
+  "place_id": 323554914,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 215231,
+  "lat": "41.7680746",
+  "lon": "-124.0505009",
+  "category": "leisure",
+  "type": "nature_reserve",
+  "place_rank": 24,
+  "importance": 0.47789038763300545,
+  "addresstype": "nature_reserve",
+  "name": "Redwood National Park",
+  "display_name": "Redwood National Park, Del Norte County, California, United States",
+  "address": {
+   "nature_reserve": "Redwood National Park",
+   "county": "Del Norte County",
+   "state": "California",
+   "ISO3166-2-lvl4": "US-CA",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "41.0814270",
+   "41.8145254",
+   "-124.1597755",
+   "-123.8487887"
+  ]
+ }
+]

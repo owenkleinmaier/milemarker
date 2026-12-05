@@ -1,0 +1,33 @@
+[
+ {
+  "place_id": 365161066,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 2176999,
+  "lat": "44.3563115",
+  "lon": "-68.2154787",
+  "category": "leisure",
+  "type": "nature_reserve",
+  "place_rank": 24,
+  "importance": 0.4958935680898877,
+  "addresstype": "nature_reserve",
+  "name": "Acadia National Park",
+  "display_name": "Acadia National Park, Bar Harbor, Hancock County, Maine, 04609, United States",
+  "address": {
+   "nature_reserve": "Acadia National Park",
+   "town": "Bar Harbor",
+   "county": "Hancock County",
+   "state": "Maine",
+   "ISO3166-2-lvl4": "US-ME",
+   "postcode": "04609",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "44.0029598",
+   "44.4298533",
+   "-68.6610444",
+   "-68.0299208"
+  ]
+ }
+]

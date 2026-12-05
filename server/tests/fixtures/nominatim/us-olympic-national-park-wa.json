@@ -1,0 +1,31 @@
+[
+ {
+  "place_id": 416384032,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 163769,
+  "lat": "47.7865324",
+  "lon": "-123.5360503",
+  "category": "leisure",
+  "type": "nature_reserve",
+  "place_rank": 24,
+  "importance": 0.5265098341503026,
+  "addresstype": "nature_reserve",
+  "name": "Olympic National Park",
+  "display_name": "Olympic National Park, Washington, 98343, United States",
+  "address": {
+   "nature_reserve": "Olympic National Park",
+   "state": "Washington",
+   "ISO3166-2-lvl4": "US-WA",
+   "postcode": "98343",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "47.4697688",
+   "48.2752636",
+   "-124.7425886",
+   "-123.1240183"
+  ]
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "place_id": 326778342,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 1399219,
+  "lat": "46.8543380",
+  "lon": "-121.7063343",
+  "category": "leisure",
+  "type": "nature_reserve",
+  "place_rank": 24,
+  "importance": 0.5123223165945217,
+  "addresstype": "nature_reserve",
+  "name": "Mount Rainier National Park",
+  "display_name": "Mount Rainier National Park, Pierce County, Washington, 98352, United States",
+  "address": {
+   "nature_reserve": "Mount Rainier National Park",
+   "county": "Pierce County",
+   "state": "Washington",
+   "ISO3166-2-lvl4": "US-WA",
+   "postcode": "98352",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "46.7079952",
+   "47.0006080",
+   "-121.9796972",
+   "-121.4428388"
+  ]
+ }
+]

@@ -1,0 +1,30 @@
+[
+ {
+  "place_id": 320830613,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 1643367,
+  "lat": "37.8393004",
+  "lon": "-119.5164635",
+  "category": "leisure",
+  "type": "nature_reserve",
+  "place_rank": 24,
+  "importance": 0.5857662850918021,
+  "addresstype": "nature_reserve",
+  "name": "Yosemite National Park",
+  "display_name": "Yosemite National Park, California, United States",
+  "address": {
+   "nature_reserve": "Yosemite National Park",
+   "state": "California",
+   "ISO3166-2-lvl4": "US-CA",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "37.4921493",
+   "38.1863499",
+   "-119.8861599",
+   "-119.1995075"
+  ]
+ }
+]

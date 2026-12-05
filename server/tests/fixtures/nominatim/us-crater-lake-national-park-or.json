@@ -1,0 +1,32 @@
+[
+ {
+  "place_id": 324829840,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 1274747,
+  "lat": "42.9316920",
+  "lon": "-122.1278905",
+  "category": "leisure",
+  "type": "nature_reserve",
+  "place_rank": 24,
+  "importance": 0.5015414112926422,
+  "addresstype": "nature_reserve",
+  "name": "Crater Lake National Park",
+  "display_name": "Crater Lake National Park, Klamath County, Oregon, 97604, United States",
+  "address": {
+   "nature_reserve": "Crater Lake National Park",
+   "county": "Klamath County",
+   "state": "Oregon",
+   "ISO3166-2-lvl4": "US-OR",
+   "postcode": "97604",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "42.7686502",
+   "43.0887968",
+   "-122.3023949",
+   "-121.9660582"
+  ]
+ }
+]

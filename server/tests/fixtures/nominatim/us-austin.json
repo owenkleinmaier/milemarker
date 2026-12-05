@@ -1,0 +1,148 @@
+[
+ {
+  "place_id": 315516459,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 113314,
+  "lat": "30.2649261",
+  "lon": "-97.7474086",
+  "category": "boundary",
+  "type": "administrative",
+  "place_rank": 16,
+  "importance": 0.7061144221148422,
+  "addresstype": "city",
+  "name": "Austin",
+  "display_name": "Austin, Travis County, Texas, United States",
+  "address": {
+   "city": "Austin",
+   "county": "Travis County",
+   "state": "Texas",
+   "ISO3166-2-lvl4": "US-TX",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "30.0985133",
+   "30.5166255",
+   "-97.9367663",
+   "-97.5605288"
+  ]
+ },
+ {
+  "place_id": 314823718,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 1837755,
+  "lat": "29.8916488",
+  "lon": "-96.2443467",
+  "category": "boundary",
+  "type": "administrative",
+  "place_rank": 12,
+  "importance": 0.596246319254202,
+  "addresstype": "county",
+  "name": "Austin County",
+  "display_name": "Austin County, Texas, United States",
+  "address": {
+   "county": "Austin County",
+   "state": "Texas",
+   "ISO3166-2-lvl4": "US-TX",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "29.6018458",
+   "30.0968676",
+   "-96.6221971",
+   "-96.0047687"
+  ]
+ },
+ {
+  "place_id": 373258921,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 137800,
+  "lat": "43.6679992",
+  "lon": "-92.9746498",
+  "category": "boundary",
+  "type": "administrative",
+  "place_rank": 16,
+  "importance": 0.5019421548089639,
+  "addresstype": "town",
+  "name": "Austin",
+  "display_name": "Austin, Mower County, Minnesota, 55912, United States",
+  "address": {
+   "town": "Austin",
+   "county": "Mower County",
+   "state": "Minnesota",
+   "ISO3166-2-lvl4": "US-MN",
+   "postcode": "55912",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "43.6417010",
+   "43.7133409",
+   "-93.0494353",
+   "-92.9190107"
+  ]
+ },
+ {
+  "place_id": 320924755,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "node",
+  "osm_id": 150946632,
+  "lat": "39.4929853",
+  "lon": "-117.0714484",
+  "category": "place",
+  "type": "village",
+  "place_rank": 19,
+  "importance": 0.4324070077991284,
+  "addresstype": "village",
+  "name": "Austin",
+  "display_name": "Austin, Lander County, Nevada, United States",
+  "address": {
+   "village": "Austin",
+   "county": "Lander County",
+   "state": "Nevada",
+   "ISO3166-2-lvl4": "US-NV",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "39.4729853",
+   "39.5129853",
+   "-117.0914484",
+   "-117.0514484"
+  ]
+ },
+ {
+  "place_id": 334975708,
+  "licence": "Data \u00a9 OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+  "osm_type": "relation",
+  "osm_id": 6017139,
+  "lat": "34.9984206",
+  "lon": "-91.9837552",
+  "category": "boundary",
+  "type": "administrative",
+  "place_rank": 16,
+  "importance": 0.4069980038678312,
+  "addresstype": "village",
+  "name": "Austin",
+  "display_name": "Austin, Lonoke County, Arkansas, 72007, United States",
+  "address": {
+   "village": "Austin",
+   "county": "Lonoke County",
+   "state": "Arkansas",
+   "ISO3166-2-lvl4": "US-AR",
+   "postcode": "72007",
+   "country": "United States",
+   "country_code": "us"
+  },
+  "boundingbox": [
+   "34.9764800",
+   "35.0254970",
+   "-92.0179850",
+   "-91.9716890"
+  ]
+ }
+]
