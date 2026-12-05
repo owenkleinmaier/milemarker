@@ -21,3 +21,18 @@
 - Budget worked example by hand: gas 1975 mi / 30 x 3.50 = 230.42, lodging 12 x 40 = 480, food 13 x 30 = 390, total 1100.42.
 - Input errors (days < 1, max <= 0, bad dates, mpg <= 0) are a separate `inputIssues` pass.
 - 53/53 web tests pass.
+
+## phase 3: ordering + eval + review 1
+- Ordering tests failed first (missing module), then 62/62 pass. Line example: manual X,Y,Z = 8 h, optimized Y,Z,X = 4 h.
+- First eval (seed 629, 200 trips, 5-8 stops): heuristic matched brute force 159/200 (79.5%), mean gap 0.72%, worst 17.07%.
+- Review 1 (fresh subagent, diff 4d36ca3..b26271f) findings, all fixed with regression tests in test/regressions.test.ts, each shown failing first:
+  1. Above 8 stops, optimized could be worse than manual (the heuristic never compared against manual order). Fix: 2-opt from both NN and the given order, keep the shorter.
+  2. "Remove N stop days" was assumed, never re-run. It could suggest removing days that don't exist, or that save nothing. Fix: trim from the longest stay and re-run the scheduler. Offered only if it fits; otherwise the message says to drop a stop or move arrive-by.
+  3. Infinite leg hours looped until out of memory (confirmed hanging before the fix); a missing matrix pair threw out of planTrip. Fix: `NoRouteError` -> `no-route` error issue.
+  4. Duplicate stop ids mixed up warnings and lodging. Fix: `duplicate-stop` input error.
+  5-6. Weak evidence: eval now also checks 9 and 10 stops against brute force (the range that actually uses the heuristic); the schedule property now checks ceil(t/max) drive days, even splits, and total hours, with fractional max/hop values.
+  7-8. Nits fixed: negative costs, earliest > latest, "Trip is missing 'x'", "File has no trip version".
+  9. Not fixed: FixedMatrix treats same-name places as the same spot. It's test-only.
+- Changed test validate.test.ts "only the stop-day fix": it asserted "remove 5 stop days" for arriveBy 06-08, the wrong advice from finding 2 (only 3 days are removable and that still ends 06-10). Moved it to arriveBy 06-10, where removing 3 days really fits.
+- Eval after fixes: 176/200 (88.0%) optimal, mean gap 0.27%, worst 6.64%; at 9-10 stops 64/80 optimal, worst 3.84%; 0 trips worse than manual. Timing: brute 8 = 3.9 ms, 10 = 84 ms; heuristic 15 = 0.56 ms.
+- 71/71 web tests pass.

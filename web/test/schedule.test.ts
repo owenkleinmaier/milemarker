@@ -122,6 +122,25 @@ describe("properties", () => {
         const driveDays = s.days.filter((d) => d.kind === "drive").length;
         expect(s.days.length).toBe(stopDays + driveDays);
         expect(s.endDate).toBe(s.days.at(-1)?.date);
+
+        // every leg is driven exactly once, split evenly over ceil(t / max) days unless it's a hop
+        const driven = s.days.flatMap((d) => d.drives).reduce((sum, x) => sum + x.hours, 0);
+        const legHours = s.legs.reduce((sum, l) => sum + l.hours, 0);
+        expect(driven).toBeCloseTo(legHours, 6);
+        for (const leg of s.legs) {
+          if (leg.driveDays === 0) {
+            expect(leg.hours).toBeLessThanOrEqual(hop + 1e-9);
+            continue;
+          }
+          expect(leg.driveDays).toBe(Math.max(1, Math.ceil(leg.hours / max - 1e-9)));
+          const parts = s.days.filter(
+            (d) =>
+              d.kind === "drive" && d.drives[0]?.to === leg.to && d.drives[0]?.from === leg.from,
+          );
+          expect(parts.length).toBeGreaterThanOrEqual(leg.driveDays);
+          for (const p of parts)
+            expect(p.drives[0]?.hours).toBeCloseTo(leg.hours / leg.driveDays, 9);
+        }
       }),
     );
   });

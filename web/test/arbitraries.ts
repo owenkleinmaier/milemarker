@@ -38,8 +38,14 @@ export const tripArb: fc.Arbitrary<Trip> = fc.record(
     stops: fc.array(stopArb, { maxLength: 8 }),
     orderMode: fc.constantFrom("manual" as const, "optimized" as const),
     rules: fc.record({
-      maxDriveHoursPerDay: fc.integer({ min: 1, max: 12 }),
-      shortHopHours: fc.integer({ min: 0, max: 4 }),
+      maxDriveHoursPerDay: fc.oneof(
+        fc.integer({ min: 1, max: 12 }),
+        fc.double({ min: 0.5, max: 12, noNaN: true }),
+      ),
+      shortHopHours: fc.oneof(
+        fc.integer({ min: 0, max: 4 }),
+        fc.double({ min: 0, max: 4, noNaN: true }),
+      ),
     }),
     costs: fc.record({
       gasPrice: fc.oneof(fc.constant("live" as const), fc.double({ min: 1, max: 9, noNaN: true })),

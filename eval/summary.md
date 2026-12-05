@@ -1,19 +1,24 @@
 # ordering eval
 
-200 random trips, seed 629, 5 to 8 stops, places uniform in the lower-48 box, straight-line drive times (haversine x 1.3 at 55 mph). A quarter are loops. Manual order is the random generation order.
+200 random trips (plus 80 at 9-10 stops), seed 629, 5 to 8 stops, places uniform in the lower-48 box, straight-line drive times (haversine x 1.3 at 55 mph). A quarter are loops. Manual order is the random generation order.
 
 ## heuristic (nearest neighbour + 2-opt) vs brute force
 
-- matches optimal: 159 / 200 (79.5%)
-- mean above optimal: 0.72%
-- worst above optimal: 17.07%
+- matches optimal: 176 / 200 (88.0%)
+- mean above optimal: 0.27%
+- worst above optimal: 6.64%
+- optimized worse than manual: 0 trips (heuristic also runs 2-opt from the manual order)
+
+Rows for 9 and 10 stops are 40 extra trips each. That is the range where the app actually uses the heuristic, so it gets its own check against brute force there.
 
 | stops | trips | matches | mean gap | worst gap |
 |---|---|---|---|---|
-| 5 | 51 | 42 | 0.49% | 8.42% |
-| 6 | 56 | 48 | 0.64% | 10.05% |
-| 7 | 48 | 38 | 1.09% | 17.07% |
-| 8 | 45 | 31 | 0.70% | 7.89% |
+| 5 | 51 | 46 | 0.21% | 5.42% |
+| 6 | 56 | 53 | 0.19% | 5.52% |
+| 7 | 48 | 42 | 0.39% | 6.64% |
+| 8 | 45 | 35 | 0.31% | 4.21% |
+| 9 | 40 | 34 | 0.18% | 2.34% |
+| 10 | 40 | 30 | 0.31% | 3.84% |
 
 ## optimized vs manual
 
@@ -24,5 +29,6 @@
 
 | stops | brute force | heuristic |
 |---|---|---|
-| 8 | 3.23 ms | 0.047 ms |
-| 15 | not run (15! orders) | 0.264 ms |
+| 8 | 3.87 ms | 0.070 ms |
+| 10 | 84.31 ms | 0.171 ms |
+| 15 | not run (15! orders) | 0.561 ms |
