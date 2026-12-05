@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+npm --prefix web run --silent lint
+cd server && uv run --quiet ruff check . && uv run --quiet ruff format --check .
