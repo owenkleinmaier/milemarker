@@ -7,7 +7,8 @@ type Describe = (field: string, problem: string) => string;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
-const topLevel: Describe = (field, problem) => `'${field}' ${problem}`;
+const topLevel: Describe = (field, problem) =>
+  problem === "is missing" ? `Trip is missing '${field}'` : `'${field}' ${problem}`;
 const inStop =
   (n: number): Describe =>
   (field, problem) =>
@@ -35,6 +36,7 @@ export function importTrip(text: string): Trip {
     throw new Error("File is not valid JSON");
   }
   if (!isObj(raw)) throw new Error("File is not a trip object");
+  if (raw.version === undefined) throw new Error("File has no trip version");
   if (raw.version !== 1) throw new Error(`Unsupported trip version ${String(raw.version)}`);
   return readTrip(new Reader(raw, topLevel));
 }

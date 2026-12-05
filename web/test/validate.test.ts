@@ -40,9 +40,9 @@ describe("plan", () => {
   });
 
   test("no max drive up to 10 fits: only the stop-day fix", () => {
-    const out = issues(workedTrip({ arriveBy: "2027-06-08" }));
-    expect(out[0]?.message).toContain("5 days late");
-    expect(out[0]?.message).toContain("remove 5 stop days");
+    const out = issues(workedTrip({ arriveBy: "2027-06-10" }));
+    expect(out[0]?.message).toContain("3 days late");
+    expect(out[0]?.message).toContain("remove 3 stop days");
     expect(out[0]?.message).not.toContain("hours a day");
   });
 
