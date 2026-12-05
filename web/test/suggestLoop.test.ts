@@ -95,3 +95,51 @@ describe("suggest loop", () => {
     expect(trip.end).toEqual(seattle);
   });
 });
+
+describe("suggest loop, review 2", () => {
+  const allRejected: SuggestResponse = {
+    accepted: [],
+    rejected: ["Banff", "Jasper", "Yoho"].map((name) => ({
+      name,
+      state: "AB",
+      reason: "x",
+      code: "outside-us" as const,
+      why: `${name} is outside the US.`,
+    })),
+  };
+
+  test("zero usable stops is not a fit", async () => {
+    const { calls, client } = fakeClient([allRejected, answer(1)]);
+    const out = await runSuggest(form(), client, provider);
+    expect(calls).toHaveLength(2);
+    expect(out.rounds[0]?.plan.issues.map((i) => i.code)).toContain("no-stops");
+    expect(out.best.response.accepted.length).toBeGreaterThan(0);
+  });
+
+  test("server rejections are sent back to the model", async () => {
+    const { calls, client } = fakeClient([allRejected, answer(1)]);
+    await runSuggest(form(), client, provider);
+    expect(calls[1]?.previous?.problems.join(" ")).toContain("Banff is outside the US.");
+  });
+
+  test("the straight-line fallback notice shows on the round", async () => {
+    const fallback = {
+      table: async () => ({
+        leg: (x: Place, y: Place) => provider.leg(x, y),
+        notice: "Road routing is unavailable right now. Using straight-line estimates.",
+      }),
+    };
+    const { client } = fakeClient([answer(1)]);
+    const out = await runSuggest(form(), client, fallback);
+    expect(out.best.plan.issues.some((i) => i.code === "straight-line")).toBe(true);
+  });
+
+  test("problems sent back stay within the server's limits", async () => {
+    const { calls, client } = fakeClient([allRejected, allRejected, allRejected]);
+    await runSuggest(form(), client, provider);
+    for (const c of calls.slice(1)) {
+      expect(c.previous?.problems.length).toBeLessThanOrEqual(20);
+      for (const p of c.previous?.problems ?? []) expect(p.length).toBeLessThanOrEqual(500);
+    }
+  });
+});

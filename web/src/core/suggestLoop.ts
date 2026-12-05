@@ -1,7 +1,7 @@
 import { daysBetween } from "./dates.ts";
 import type { DriveTimeProvider } from "./drive.ts";
 import { type Plan, planTrip } from "./plan.ts";
-import type { Place, Trip } from "./types.ts";
+import type { Issue, Place, Trip } from "./types.ts";
 
 export const MAX_ROUNDS = 3;
 
@@ -58,6 +58,12 @@ export function draftTripFromSuggestion(form: SuggestForm, stops: SuggestedStop[
   return trip;
 }
 
+const NO_STOPS: Issue = {
+  level: "error",
+  code: "no-stops",
+  message: "None of the suggested stops could be used.",
+};
+
 const errorsOf = (plan: Plan) => plan.issues.filter((i) => i.level === "error");
 
 function daysOver(r: Round): number {
@@ -86,7 +92,11 @@ export async function runSuggest(
     const response = await client(previous ? { ...form, previous } : form);
     const trip = draftTripFromSuggestion(form, response.accepted);
     const table = await provider.table([trip.start, ...trip.stops.map((s) => s.place), trip.end]);
-    const round: Round = { round: n, response, trip, plan: planTrip(trip, table) };
+    const plan = planTrip(trip, table);
+    if (response.accepted.length === 0) plan.issues.unshift(NO_STOPS);
+    if (table.notice)
+      plan.issues.push({ level: "notice", code: "straight-line", message: table.notice });
+    const round: Round = { round: n, response, trip, plan };
     rounds.push(round);
     onRound?.(round);
 
@@ -99,7 +109,9 @@ export async function runSuggest(
         days,
         reason,
       })),
-      problems: errors.map((e) => e.message),
+      problems: [...errors.map((e) => e.message), ...response.rejected.map((r) => r.why)]
+        .slice(0, 20)
+        .map((p) => p.slice(0, 500)),
     };
   }
   return { rounds, best: closest(rounds) };

@@ -130,7 +130,7 @@ export function renderSuggest(opts: {
           ),
         ),
       ),
-      errors.length ? renderIssues(errors) : null,
+      r.plan.issues.length ? renderIssues(r.plan.issues) : null,
     );
   };
 
