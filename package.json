@@ -6,8 +6,8 @@
     "test": "npm --prefix web test && npm run test:server",
     "test:server": "cd server && uv run pytest -q",
     "e2e": "npm --prefix web run e2e",
-    "eval": "node eval/benchmark.ts",
-    "eval:suggest": "node eval/suggest.ts",
+    "eval": "node --disable-warning=ExperimentalWarning eval/benchmark.ts",
+    "eval:suggest": "node --disable-warning=ExperimentalWarning eval/suggest.ts",
     "dev": "npm --prefix web run dev",
     "server": "cd server && uv run uvicorn milemarker_server.main:app --reload --port 8000 --env-file ../.env",
     "lint": "npm --prefix web run lint && cd server && uv run ruff check . && uv run ruff format --check ."
