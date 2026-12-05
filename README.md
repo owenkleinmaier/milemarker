@@ -71,7 +71,9 @@ Live upstream tests are opt-in: `cd server && uv run pytest -m live`.
 5. Tick **live gas prices**. The budget re-prices each leg by its starting state, with the EIA week shown as a notice.
 6. **import** `examples/impossible.milemarker.json`: late, over budget and a date-window warning at once.
 7. **export**, **new**, then **import** the exported file. Same trip back.
-8. **suggest** tab: "national parks and big trees", Seattle to Austin, Jun 1 to Jun 21, 7 h/day. Watch the rounds, accepted stops with reasons, rejections with why, then **open in editor**.
+8. **suggest a trip** in the header: "national parks and big trees", Seattle to Austin, Jun 1 to Jun 21, 7 h/day. Watch the rounds, accepted stops with reasons, rejections with why, then **open in editor**.
+9. On that trip, **suggest a stop** in the stops card: "a hot spring". Each suggestion shows whether the trip still fits; **add** one.
+10. **trips** in the header lists every trip you've worked on. Open the Pacific coast one again; reload the page and you're still on it.
 
 ## layout
 
