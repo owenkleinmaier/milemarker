@@ -80,3 +80,9 @@ describe("adding a suggested stop", () => {
     expect(addStopRequest(base(), "x", "2027-06-10").endDate).toBe("2027-06-17");
   });
 });
+
+test("an added suggestion is marked as suggested", () => {
+  const trip = withStop(base(), suggested(crater, 1), table);
+  expect(trip.stops.find((s) => s.place === crater)?.suggested).toBe(true);
+  expect(trip.stops.find((s) => s.place === yosemite)?.suggested).toBeUndefined();
+});

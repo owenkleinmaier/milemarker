@@ -75,6 +75,11 @@ class Reader {
     return isNum(v) ? v : this.fail(field, "must be a number");
   }
 
+  bool(field: string): boolean {
+    const v = this.any(field);
+    return typeof v === "boolean" ? v : this.fail(field, "must be true or false");
+  }
+
   date(field: string): string {
     const v = this.any(field);
     return isDate(v) ? v : this.fail(field, "must be a YYYY-MM-DD date");
@@ -99,6 +104,7 @@ function readStop(raw: unknown, index: number): Stop {
   if (r.has("latest")) stop.latest = r.date("latest");
   if (r.has("lodgingPerNight")) stop.lodgingPerNight = r.num("lodgingPerNight");
   if (r.has("note")) stop.note = r.str("note");
+  if (r.has("suggested")) stop.suggested = r.bool("suggested");
   return stop;
 }
 

@@ -34,6 +34,7 @@ export function withStop(trip: Trip, suggested: SuggestedStop, table: DriveTable
     place: suggested.place,
     days: suggested.days,
     note: suggested.reason,
+    suggested: true,
   };
   const at = (i: number) => [...trip.stops.slice(0, i), stop, ...trip.stops.slice(i)];
   if (trip.orderMode === "optimized") return { ...trip, stops: at(trip.stops.length) };

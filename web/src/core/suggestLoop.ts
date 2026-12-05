@@ -50,6 +50,7 @@ export function draftTripFromSuggestion(form: SuggestForm, stops: SuggestedStop[
       place: s.place,
       days: s.days,
       note: s.reason,
+      suggested: true,
     })),
     orderMode: "optimized",
     rules: { maxDriveHoursPerDay: form.maxDriveHoursPerDay, shortHopHours: 3 },

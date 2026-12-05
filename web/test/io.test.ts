@@ -58,3 +58,14 @@ describe("import/export", () => {
     );
   });
 });
+
+test("a stop from a suggestion keeps its suggested mark through export and import", () => {
+  const marked = {
+    ...trip,
+    stops: trip.stops.map((s, i) => (i === 0 ? { ...s, suggested: true } : s)),
+  };
+  expect(importTrip(exportTrip(marked)).stops[0]?.suggested).toBe(true);
+  expect(() =>
+    importTrip(exportTrip(marked).replace('"suggested": true', '"suggested": "yes"')),
+  ).toThrow(/suggested/);
+});

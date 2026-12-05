@@ -8,6 +8,7 @@ export type Stop = {
   latest?: string;
   lodgingPerNight?: number;
   note?: string;
+  suggested?: boolean;
 };
 
 export type Rules = { maxDriveHoursPerDay: number; shortHopHours: number };

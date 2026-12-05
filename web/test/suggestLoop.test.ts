@@ -143,3 +143,8 @@ describe("suggest loop, review 2", () => {
     }
   });
 });
+
+test("stops in a suggested trip are marked as suggested", () => {
+  const trip = draftTripFromSuggestion(form(), answer(1).accepted);
+  expect(trip.stops.every((s) => s.suggested === true)).toBe(true);
+});
