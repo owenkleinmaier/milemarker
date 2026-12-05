@@ -436,7 +436,13 @@ input[type="date"] {
   background: var(--deep);
 }
 
-.pin {
+/* osm tiles are light; invert them to match the dark theme */
+.map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.35) brightness(0.9) contrast(0.85);
+}
+
+.leaflet-marker-icon.pin {
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -446,8 +452,8 @@ input[type="date"] {
   border: 2px solid var(--deep);
 }
 
-.pin.start,
-.pin.end {
+.leaflet-marker-icon.pin.start,
+.leaflet-marker-icon.pin.end {
   background: var(--lime);
 }
 

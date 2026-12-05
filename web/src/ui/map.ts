@@ -9,8 +9,9 @@ export type TripMap = {
 
 export function createMap(container: HTMLElement): TripMap {
   const map = L.map(container, { zoomControl: true }).setView([39.5, -98.35], 4);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution:
+      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 18,
   }).addTo(map);
   const layer = L.layerGroup().addTo(map);
@@ -28,7 +29,7 @@ export function createMap(container: HTMLElement): TripMap {
       L.polyline(line ?? points, { color: "#9fb88a", weight: 3, opacity: 0.8 }).addTo(layer);
       marker(start, "S", "start").addTo(layer);
       stops.forEach((p, i) => {
-        marker(p, String(i + 1), "stop").addTo(layer);
+        marker(p, String(i + 1), "via").addTo(layer);
       });
       if (end.lat !== start.lat || end.lon !== start.lon) marker(end, "E", "end").addTo(layer);
       map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 9 });
