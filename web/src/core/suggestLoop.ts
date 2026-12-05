@@ -1,0 +1,106 @@
+import { daysBetween } from "./dates.ts";
+import type { DriveTimeProvider } from "./drive.ts";
+import { type Plan, planTrip } from "./plan.ts";
+import type { Place, Trip } from "./types.ts";
+
+export const MAX_ROUNDS = 3;
+
+export type SuggestForm = {
+  interests: string;
+  start: Place;
+  end: Place;
+  startDate: string;
+  endDate: string;
+  maxDriveHoursPerDay: number;
+  budget?: number;
+};
+
+export type ProposedStop = { name: string; state: string; days: number; reason: string };
+export type SuggestedStop = ProposedStop & { place: Place };
+export type Rejection = { name: string; state: string; reason: string; code: string; why: string };
+export type SuggestResponse = { accepted: SuggestedStop[]; rejected: Rejection[] };
+
+export type SuggestApiRequest = SuggestForm & {
+  previous?: { stops: ProposedStop[]; problems: string[] };
+};
+
+export type SuggestClient = (req: SuggestApiRequest) => Promise<SuggestResponse>;
+
+export type Round = { round: number; response: SuggestResponse; trip: Trip; plan: Plan };
+
+export const DEFAULT_COSTS: Trip["costs"] = {
+  gasPrice: 3.5,
+  mpg: 30,
+  lodgingPerNight: 120,
+  foodPerDay: 45,
+};
+
+export function draftTripFromSuggestion(form: SuggestForm, stops: SuggestedStop[]): Trip {
+  const trip: Trip = {
+    version: 1,
+    id: crypto.randomUUID(),
+    name: `${form.interests.slice(0, 40)} trip`,
+    startDate: form.startDate,
+    start: form.start,
+    end: form.end,
+    arriveBy: form.endDate,
+    stops: stops.map((s) => ({
+      id: crypto.randomUUID(),
+      place: s.place,
+      days: s.days,
+      note: s.reason,
+    })),
+    orderMode: "optimized",
+    rules: { maxDriveHoursPerDay: form.maxDriveHoursPerDay, shortHopHours: 3 },
+    costs: { ...DEFAULT_COSTS },
+  };
+  if (form.budget !== undefined) trip.budget = form.budget;
+  return trip;
+}
+
+const errorsOf = (plan: Plan) => plan.issues.filter((i) => i.level === "error");
+
+function daysOver(r: Round): number {
+  const end = r.plan.schedule?.endDate;
+  return end ? Math.max(0, daysBetween(r.trip.arriveBy ?? end, end)) : Number.POSITIVE_INFINITY;
+}
+
+// fewest errors wins; ties go to the plan that overshoots the end date least
+function closest(rounds: Round[]): Round {
+  return rounds.reduce((best, r) => {
+    const diff = errorsOf(r.plan).length - errorsOf(best.plan).length;
+    return diff < 0 || (diff === 0 && daysOver(r) < daysOver(best)) ? r : best;
+  });
+}
+
+export async function runSuggest(
+  form: SuggestForm,
+  client: SuggestClient,
+  provider: DriveTimeProvider,
+  onRound?: (round: Round) => void,
+): Promise<{ rounds: Round[]; best: Round }> {
+  const rounds: Round[] = [];
+  let previous: SuggestApiRequest["previous"];
+
+  for (let n = 1; n <= MAX_ROUNDS; n++) {
+    const response = await client(previous ? { ...form, previous } : form);
+    const trip = draftTripFromSuggestion(form, response.accepted);
+    const table = await provider.table([trip.start, ...trip.stops.map((s) => s.place), trip.end]);
+    const round: Round = { round: n, response, trip, plan: planTrip(trip, table) };
+    rounds.push(round);
+    onRound?.(round);
+
+    const errors = errorsOf(round.plan);
+    if (errors.length === 0) return { rounds, best: round };
+    previous = {
+      stops: response.accepted.map(({ name, state, days, reason }) => ({
+        name,
+        state,
+        days,
+        reason,
+      })),
+      problems: errors.map((e) => e.message),
+    };
+  }
+  return { rounds, best: closest(rounds) };
+}
