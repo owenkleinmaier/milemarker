@@ -72,3 +72,22 @@ describe("ApiProvider", () => {
     expect(calls).toBe(0);
   });
 });
+
+test("a stop added before the new matrix arrives gets a straight-line estimate, not a no-route error", async () => {
+  const provider = new ApiProvider(async () => ({
+    hours: [
+      [0, 30],
+      [30, 0],
+    ],
+    miles: [
+      [0, 2000],
+      [2000, 0],
+    ],
+  }));
+  const start = { ...a, name: "Start" };
+  const end = { ...b, name: "End" };
+  const old = await provider.table([start, end]);
+  expect(old.leg(start, c)).toEqual(new StraightLineProvider().leg(start, c));
+  const plan = planTrip(workedTrip({ start, end, stops: [] }), old);
+  expect(plan.issues.some((i) => i.code === "no-route")).toBe(false);
+});

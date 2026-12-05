@@ -1,9 +1,4 @@
-import {
-  type DriveTable,
-  type DriveTimeProvider,
-  NoRouteError,
-  StraightLineProvider,
-} from "../core/drive.ts";
+import { type DriveTable, type DriveTimeProvider, StraightLineProvider } from "../core/drive.ts";
 import type { Leg, Place } from "../core/types.ts";
 
 export type Matrix = { hours: (number | null)[][]; miles: (number | null)[][] };
@@ -14,6 +9,7 @@ const key = (p: Place) => `${p.lat},${p.lon}`;
 class MatrixTable implements DriveTable {
   private readonly index: Map<string, number>;
   private readonly matrix: Matrix;
+  private readonly fallback = new StraightLineProvider();
 
   constructor(places: Place[], matrix: Matrix) {
     this.index = new Map(places.map((p, i) => [key(p), i]));
@@ -24,7 +20,8 @@ class MatrixTable implements DriveTable {
     if (key(from) === key(to)) return { hours: 0, miles: 0 };
     const i = this.index.get(key(from));
     const j = this.index.get(key(to));
-    if (i === undefined || j === undefined) throw new NoRouteError(from, to);
+    // a place added since this matrix was fetched; the next table replaces this estimate
+    if (i === undefined || j === undefined) return this.fallback.leg(from, to);
     const hours = this.matrix.hours[i]?.[j];
     const miles = this.matrix.miles[i]?.[j];
     // null means OSRM found no road; the scheduler turns non-finite hours into a no-route error
