@@ -86,7 +86,7 @@ fileInput.addEventListener("change", async () => {
   if (!file) return;
   try {
     loadTrip(fromTrip(importTrip(await file.text())));
-    setFlash(`Imported ${file.name}`);
+    setFlash("");
   } catch (e) {
     setFlash(`Import failed: ${(e as Error).message}`);
   }
@@ -122,7 +122,6 @@ function showSuggest() {
       openInEditor: (trip) => {
         close();
         loadTrip(fromTrip(trip));
-        setFlash("Suggested trip opened. Optimized order is on; edit anything.");
       },
     }),
     "suggest-modal",
@@ -139,11 +138,10 @@ function showAddStop() {
       trip,
       currentEnd: state.plan?.schedule?.endDate,
       provider: state.provider,
-      onAdd: (next, stop) => {
+      onAdd: (next) => {
         state.draft = fromTrip(next);
         renderEditorPane();
         replan();
-        setFlash(`Added ${stop.name}.`);
       },
     }),
     "add-stop-modal",
@@ -268,11 +266,6 @@ function welcome() {
     icon.route(28),
     h("h2", {}, "where to?"),
     h(
-      "p",
-      { class: "muted" },
-      "Pick where you're leaving from and where you're headed. Add stops and how many days at each, and the plan fills in here, day by day.",
-    ),
-    h(
       "div",
       { class: "actions" },
       h(
@@ -318,14 +311,7 @@ async function loadGasPrices() {
   try {
     const { prices } = await api.gasPrices();
     state.livePrices = Object.fromEntries(Object.entries(prices).map(([k, v]) => [k, v.price]));
-    const weeks = Object.values(prices)
-      .map((p) => p.asOf)
-      .sort();
-    state.gasNotice = {
-      level: "notice",
-      code: "gas-live",
-      message: `Live gas prices from EIA, week of ${weeks.at(-1) ?? "unknown"}.`,
-    };
+    state.gasNotice = undefined;
   } catch (e) {
     state.livePrices = {};
     state.gasNotice = {

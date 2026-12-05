@@ -12,7 +12,6 @@ export function placePicker(opts: {
 }): HTMLElement {
   const input = h("input", {
     type: "search",
-    placeholder: "search a US place",
     value: opts.value ? `${opts.value.name}, ${opts.value.state}` : "",
     "data-testid": opts.testId,
     autocomplete: "off",

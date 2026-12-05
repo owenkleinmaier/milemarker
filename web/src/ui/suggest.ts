@@ -50,7 +50,6 @@ export function renderSuggest(opts: {
 
   const interests = h("textarea", {
     rows: 2,
-    placeholder: "national parks, old diners, hot springs",
     "data-testid": "suggest-interests",
   });
   interests.addEventListener("input", () => {
@@ -248,11 +247,6 @@ export function renderSuggest(opts: {
             "suggest-budget",
           ),
         ),
-      ),
-      h(
-        "p",
-        { class: "muted small" },
-        "An LLM proposes stops only. The planner checks every round and sends its errors back, up to 3 rounds.",
       ),
       button,
     ),

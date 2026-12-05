@@ -667,3 +667,7 @@ textarea:focus {
 .welcome .actions {
   justify-content: center;
 }
+
+.tabs[hidden] {
+  display: none;
+}

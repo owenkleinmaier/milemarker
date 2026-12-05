@@ -324,7 +324,7 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
             (n) => {
               stop.lodgingPerNight = n;
             },
-            { min: 0, placeholder: "default" },
+            { min: 0 },
           ),
         ),
       ),
@@ -381,13 +381,6 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
       h("h2", {}, "stops"),
       h("div", { class: "toggles" }, modeButton("manual"), modeButton("optimized")),
     ),
-    draft.orderMode === "optimized"
-      ? h(
-          "p",
-          { class: "muted small" },
-          "Optimized order ignores date windows. Any window it breaks shows up as a warning.",
-        )
-      : null,
     h("ol", { class: "stops" }, draft.stops.map(stopCard)),
     placePicker({
       label: "add a stop",

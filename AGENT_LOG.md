@@ -111,3 +111,9 @@
 - Welcome screen replaces "Pick a start and an end to see a plan.": "where to?", a short how-to, "or let AI suggest a trip", and "open a saved trip" when there is one. Tabs stay hidden until there's a plan.
 - Checked in the browser pane: header, tabs, welcome, trips dialog, stop tools, suggest-a-stop dialog. The e2e test for adding a stop now also checks the AI mark is on the added stop only.
 - web 105/105, e2e 5/5, lint clean.
+
+## hint text and notices removed (your request)
+- Removed: success flashes (imported, added, suggested trip opened), the optimized-order note, the suggest-form explanation, the add-stop "each result shows..." line, the welcome paragraph, the live-gas "week of" notice, and all input placeholders.
+- Kept on purpose: error messages, and the notices that say drive times are straight-line estimates or gas fell back to $3.50, because the spec requires the fallback to be visible.
+- Fixed: the tabs showed on the welcome screen because `.tabs` overrode `hidden`. Checked in the browser pane.
+- web 105/105, e2e 5/5, lint clean.

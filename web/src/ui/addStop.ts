@@ -22,7 +22,6 @@ export function renderAddStop(opts: {
 
   const interests = h("textarea", {
     rows: 2,
-    placeholder: "a hot spring, a good barbecue town, somewhere to hike",
     "data-testid": "add-stop-interests",
   });
   const button = h(
@@ -97,11 +96,8 @@ export function renderAddStop(opts: {
       table = await opts.provider.table([...places, ...res.accepted.map((s) => s.place)]);
       remaining = res.accepted;
       rejected = res.rejected;
-      const notice = table.notice ? ` ${table.notice}` : "";
       status.replaceChildren(
-        res.accepted.length
-          ? `Each result shows what happens if you add it.${notice}`
-          : "None of the suggestions could be used. Try different words.",
+        res.accepted.length ? (table.notice ?? "") : "None of the suggestions could be used.",
       );
       render();
     } catch (e) {

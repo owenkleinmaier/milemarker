@@ -9,7 +9,7 @@ export function renderTrips(opts: { currentId: string; open: (id: string) => voi
     const trips = listTrips();
     box.replaceChildren(
       trips.length === 0
-        ? h("p", { class: "muted" }, "No saved trips yet. Trips save as you edit them.")
+        ? h("p", { class: "muted" }, "No saved trips yet.")
         : h(
             "ul",
             {},
