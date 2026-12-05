@@ -21,7 +21,13 @@ class ProposedStop(BaseModel):
 
 
 class Proposal(BaseModel):
-    stops: list[ProposedStop] = Field(min_length=3, max_length=8)
+    stops: list[ProposedStop] = Field(min_length=1, max_length=8)
+
+
+class ExistingStop(BaseModel):
+    name: str = Field(max_length=200)
+    place: Place
+    days: int
 
 
 class Previous(BaseModel):
@@ -38,6 +44,7 @@ class SuggestRequest(BaseModel):
     maxDriveHoursPerDay: float = Field(gt=0, le=16)
     budget: float | None = None
     previous: Previous | None = None
+    existing: list[ExistingStop] | None = Field(default=None, max_length=20)
 
     @model_validator(mode="after")
     def dates_in_order(self) -> "SuggestRequest":
@@ -47,6 +54,10 @@ class SuggestRequest(BaseModel):
 
     def trip_days(self) -> int:
         return (self.endDate - self.startDate).days + 1
+
+    def stop_range(self) -> tuple[int, int]:
+        """A new trip gets 3 to 8 stops; adding to an existing trip gets 1 to 3."""
+        return (1, 3) if self.existing is not None else (3, 8)
 
 
 class Accepted(BaseModel):
@@ -101,8 +112,9 @@ TOOL_SCHEMA: dict[str, Any] = {
 }
 
 SYSTEM_PROMPT = (
-    "You plan US road trips. Propose 3 to 8 stops that match the traveler's interests and "
-    f"fit the dates and daily driving limit. Answer only by calling the {TOOL_NAME} tool. "
+    "You plan US road trips. Propose as many stops as the request asks for, matching the "
+    "traveler's interests and fitting the dates and daily driving limit. "
+    f"Answer only by calling the {TOOL_NAME} tool. "
     "Only propose real places in the 50 US states or DC, give each a two-letter state code, "
     "and leave enough days for driving between stops. Don't include the start or end city."
 )
@@ -118,6 +130,15 @@ def build_prompt(req: SuggestRequest) -> str:
     ]
     if req.budget is not None:
         lines.append(f"Budget: ${req.budget:,.0f}")
+    lo, hi = req.stop_range()
+    if req.existing is not None:
+        stops = ", ".join(f"{s.name} ({s.days} days)" for s in req.existing) or "none yet"
+        lines += [
+            f"The trip already has these stops: {stops}.",
+            f"Propose {lo} to {hi} new stops to add to it. Don't repeat any of them.",
+        ]
+    else:
+        lines.append(f"Propose {lo} to {hi} stops.")
     if req.previous:
         stops = ", ".join(f"{s.name} ({s.days} days)" for s in req.previous.stops)
         lines += [
@@ -132,18 +153,23 @@ def build_prompt(req: SuggestRequest) -> str:
 
 async def propose_stops(llm: StopProposer, req: SuggestRequest) -> Proposal:
     prompt = build_prompt(req)
+    lo, hi = req.stop_range()
     error = ""
     for attempt in range(2):
         if attempt == 1:
             prompt += (
                 f"\n\nYour previous answer was invalid ({error}). "
-                f"Call {TOOL_NAME} again with 3 to 8 valid stops."
+                f"Call {TOOL_NAME} again with {lo} to {hi} valid stops."
             )
         raw = await llm.propose(prompt)
         try:
-            return Proposal.model_validate(raw)
+            proposal = Proposal.model_validate(raw)
         except ValidationError as e:
             error = "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors())
+            continue
+        if lo <= len(proposal.stops) <= hi:
+            return proposal
+        error = f"{len(proposal.stops)} stops, needed {lo} to {hi}"
     raise UpstreamError("The suggestion model returned malformed stops twice. Try again.")
 
 
@@ -164,7 +190,9 @@ def normalize(name: str) -> str:
 async def check_stops(proposal: Proposal, req: SuggestRequest, geocoder: Geocoder) -> SuggestResult:
     accepted: list[Accepted] = []
     rejected: list[Rejected] = []
-    seen: set[str] = set()
+    existing = req.existing or []
+    seen = {normalize(e.name) for e in existing}
+    taken = [e.place for e in existing]
     limit = req.trip_days() * req.maxDriveHoursPerDay * MPH
 
     def reject(stop: ProposedStop, code: RejectCode, why: str) -> None:
@@ -173,7 +201,7 @@ async def check_stops(proposal: Proposal, req: SuggestRequest, geocoder: Geocode
     for stop in proposal.stops:
         key = normalize(stop.name)
         if key in seen:
-            reject(stop, "duplicate", f"{stop.name} is already on the list.")
+            reject(stop, "duplicate", f"{stop.name} is already on the trip.")
             continue
         seen.add(key)
         if stop.days < 1:
@@ -195,7 +223,8 @@ async def check_stops(proposal: Proposal, req: SuggestRequest, geocoder: Geocode
                 reject(stop, "not-found", f"Couldn't find {stop.name} in {state}.")
             continue
         place = found[0]
-        if any(road_miles(place, a.place) / ROAD_FACTOR < DUPLICATE_MILES for a in accepted):
+        near = [*taken, *(a.place for a in accepted)]
+        if any(road_miles(place, p) / ROAD_FACTOR < DUPLICATE_MILES for p in near):
             reject(stop, "duplicate", f"{stop.name} is the same spot as another stop.")
             continue
         detour = road_miles(req.start, place) + road_miles(place, req.end)

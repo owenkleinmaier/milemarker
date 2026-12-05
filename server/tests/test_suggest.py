@@ -8,7 +8,7 @@ from milemarker_server.cache import RateLimiter
 from milemarker_server.geocode import Geocoder
 from milemarker_server.main import Services, create_app
 from milemarker_server.models import Place, UpstreamError
-from milemarker_server.suggest import SuggestRequest, check_stops, propose_stops
+from milemarker_server.suggest import SuggestRequest, build_prompt, check_stops, propose_stops
 
 SEATTLE = Place(name="Seattle", lat=47.6038, lon=-122.33, state="WA")
 AUSTIN = Place(name="Austin", lat=30.2711, lon=-97.7437, state="TX")
@@ -185,3 +185,45 @@ def test_previous_round_size_is_capped():
     many = {"stops": FIVE_PARKS, "problems": ["x"] * 100}
     with pytest.raises(ValueError):
         request(previous=many)
+
+
+OLYMPIC = Place(name="Olympic National Park", lat=47.793, lon=-123.537, state="WA")
+
+
+def add_request(**overrides: Any) -> SuggestRequest:
+    existing = [{"name": OLYMPIC.name, "place": OLYMPIC, "days": 2}]
+    return request(existing=existing, **overrides)
+
+
+def test_add_mode_prompt_lists_the_trip_and_asks_for_1_to_3():
+    prompt = build_prompt(add_request())
+    assert "Olympic National Park (2 days)" in prompt
+    assert "1 to 3 new stops" in prompt
+    assert "3 to 8" in build_prompt(request())
+
+
+def test_add_mode_takes_a_single_stop():
+    proposal = asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[2:3]}), add_request()))
+    assert [s.name for s in proposal.stops] == ["Crater Lake National Park"]
+
+
+def test_add_mode_refuses_more_than_3_and_trip_mode_fewer_than_3():
+    with pytest.raises(UpstreamError):
+        asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:4]}), add_request()))
+    with pytest.raises(UpstreamError):
+        asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:1]}), request()))
+
+
+def test_add_mode_rejects_a_stop_already_on_the_trip(geocoder):
+    req = add_request()
+    stops = [FIVE_PARKS[0], FIVE_PARKS[2]]
+    proposal = asyncio.run(propose_stops(FakeLLM({"stops": stops}), req))
+    result = asyncio.run(check_stops(proposal, req, geocoder))
+    assert [r.code for r in result.rejected] == ["duplicate"]
+    assert [a.name for a in result.accepted] == ["Crater Lake National Park"]
+
+
+def test_existing_stop_list_is_capped():
+    many = [{"name": f"x{i}", "place": OLYMPIC, "days": 1} for i in range(40)]
+    with pytest.raises(ValueError):
+        request(existing=many)
