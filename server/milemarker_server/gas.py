@@ -62,10 +62,14 @@ def latest_by_area(body: dict[str, Any]) -> dict[str, tuple[float, str, str]]:
     out: dict[str, tuple[float, str, str]] = {}
     for row in body.get("response", {}).get("data", []):
         area, period, value = row.get("duoarea"), row.get("period"), row.get("value")
-        if not area or not period or value is None:
+        try:
+            price = float(value)
+        except (TypeError, ValueError):
+            continue
+        if not area or not period:
             continue
         if area not in out or period > out[area][1]:
-            out[area] = (float(value), str(period), str(row.get("area-name", area)))
+            out[area] = (price, str(period), str(row.get("area-name", area)))
     return out
 
 

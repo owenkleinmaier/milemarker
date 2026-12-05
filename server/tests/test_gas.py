@@ -99,3 +99,15 @@ def test_gas_endpoint(http, recorded, clock):
     bad = fresh.get("/api/gas-prices")
     assert bad.status_code == 502
     assert "error" in bad.json()
+
+
+def test_non_numeric_value_skips_the_row_instead_of_failing():
+    body = {
+        "response": {
+            "data": [
+                {"duoarea": "SCA", "period": "2026-11-30", "value": "", "area-name": "CA"},
+                {"duoarea": "SCA", "period": "2026-11-23", "value": "4.9", "area-name": "CA"},
+            ]
+        }
+    }
+    assert latest_by_area(body)["SCA"][:2] == (4.9, "2026-11-23")
