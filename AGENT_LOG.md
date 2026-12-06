@@ -153,3 +153,9 @@
 - Checked in the browser pane at 1280x800: with the editor scrolled 335 px, the page scrolled 0 and the header and results stayed in place. At 390 px the page scrolls, the header stays on top, and the page is still 390 px wide.
 - e2e: the first run timed out in `page.goto` during harness setup, before any test step ran, while the machine's load average was about 11. The next two full runs passed (52 s, then 17.7 s). Logged, not changed.
 - web 112/112, e2e 6/6, lint clean.
+
+## results fill the screen (your request)
+- Removed the fixed caps: the calendar grid (640 px) and budget tables (560 px) now use the full width, and calendar cells grow with window height (56 to 120 px). On desktop the map fills the space left under the tabs, at least 420 px, instead of a fixed 560 px. Phone width keeps the 560 px map.
+- `.results` is a flex column on desktop, and its children don't shrink, so the scrollable tab row can't get squashed.
+- Checked in the browser pane at 1600x900: calendar, budget and map are all 1128 px wide, the map ends 20 px above the window bottom with tiles filling it, and calendar cells are 99 px tall.
+- e2e 6/6, lint clean.

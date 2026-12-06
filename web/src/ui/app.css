@@ -306,6 +306,21 @@ button.icon-only {
   .editor-pane {
     padding-right: 8px;
   }
+
+  .results {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .results > * {
+    flex-shrink: 0;
+  }
+
+  .map {
+    flex-grow: 1;
+    height: auto;
+    min-height: 420px;
+  }
 }
 
 .output {
@@ -461,7 +476,6 @@ button.icon-only {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
-  max-width: 640px;
 }
 
 .wd {
@@ -470,7 +484,7 @@ button.icon-only {
 }
 
 .cell {
-  min-height: 56px;
+  min-height: clamp(56px, 11vh, 120px);
   padding: 4px 6px;
   border-radius: var(--radius);
   background: var(--deep);
@@ -540,7 +554,6 @@ button.icon-only {
 .budget table {
   border-collapse: collapse;
   width: 100%;
-  max-width: 560px;
   margin-bottom: 18px;
 }
 
