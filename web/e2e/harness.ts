@@ -35,6 +35,7 @@ export async function startHarness(api: MockApi = defaultApi): Promise<Harness> 
 
   const browser = await puppeteer.launch({ headless: true });
   const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 900 });
   await page.setRequestInterception(true);
   page.on("request", (req: HTTPRequest) => {
     const u = new URL(req.url());
