@@ -64,13 +64,13 @@ Live upstream tests are opt-in: `cd server && uv run pytest -m live`.
 
 ## demo checklist
 
-1. `npm run server` and `npm run dev`, open http://localhost:5173.
-2. **import** `examples/worked-example.milemarker.json`. The day list shows 13 days ending Jun 13, with the error pinned on top: one day late, remove 1 stop day or raise max driving to 8 hours. Set max drive to 8 and it fits.
+1. `npm run server` and `npm run dev`, open http://localhost:5173. Under 860 px wide, a plan / itinerary switch swaps between the editor and the results.
+2. **import** (in the ⋯ menu) `examples/worked-example.milemarker.json`. The day list shows 13 days ending Jun 13, with the error pinned on top: one day late, remove 1 stop day or raise max driving to 8 hours. Open **driving**, set max driving per day to 8, and the error clears.
 3. **import** `examples/pacific-coast.milemarker.json`. Drive times come from OSRM (a notice appears if the server falls back to straight-line). Check the calendar (colored by stop, drive days hatched), the map (numbered markers, road route) and the budget.
-4. Click **optimized** on the stops card. The order and total drive hours change; any date window it breaks shows as a warning.
-5. Tick **live gas prices**. The budget re-prices each leg by its starting state, and the budget tab shows the price per gallon for each leg.
+4. Click **shortest** on the stops card. The order and total drive hours change; any date window it breaks shows as a warning.
+5. Open **costs** and tick **use today's gas price in each state**. The budget re-prices each leg by its starting state, and the budget tab shows the price per gallon for each leg.
 6. **import** `examples/impossible.milemarker.json`: late, over budget and a date-window warning at once.
-7. **export**, **new**, then **import** the exported file. Same trip back.
+7. **export**, **new trip**, then **import** the exported file. Same trip back.
 8. **suggest a trip** in the header: "national parks and big trees", Seattle to Austin, Jun 1 to Jun 21, 7 h/day. Watch the rounds, accepted stops with reasons, rejections with why, then **open in editor**.
 9. On that trip, **suggest a stop** in the stops card: "a hot spring". Each suggestion shows whether the trip still fits; **add** one.
 10. **trips** in the header lists every trip you've worked on. Open the Pacific coast one again; reload the page and you're still on it.

@@ -135,3 +135,15 @@
 - Header: a sage sign with "mm" on a post, then "mile" in cream and "marker" in sage, as an inline SVG drawn with the theme variables (`ui/logo.ts`).
 - Favicon `web/public/favicon.svg`: the same sign and post, with two bars in place of "mm" because text in a 16 px icon can't load the font.
 - Checked in the browser pane: the header renders, and /favicon.svg serves as image/svg+xml. web 105/105, e2e 5/5, lint clean.
+
+## design review pass (your picks: first pass, place search, phone switch; plain labels, no hint text)
+- Phone width: measured 390 px wide with nothing past the edge on every tab and on the plan view (the review saw 627 px). New, import and export moved into a ⋯ menu. Under 560 px "trips" shows as an icon and "suggest a trip" reads "suggest". The view tabs scroll in their own row.
+- Under 860 px a plan / itinerary switch shows one pane at a time. Opening a saved, imported or suggested trip goes to the itinerary.
+- Labels are 12 px in the brighter secondary grey, and inputs are taller. The trip card now runs start, end, dates, name. Driving and costs are folded sections that remember whether they're open across re-renders.
+- Labels renamed instead of adding hint text: "max driving per day (h)", "max drive on a stop day (h)" (was "short hop h"), "my order" / "shortest" with tooltips (was manual / optimized), "use today's gas price in each state" (was live gas prices).
+- Summary is now `core/summary.ts`: "1 day · arrives Dec 6 · est. $72". The status pill shows errors, then warnings, then "under budget" / "on time" only when a budget or arrive-by date is set. 7 tests, seen failing first (missing module). A "calculating route" spinner shows while drive times load.
+- Welcome screen: "plan your next road trip" with one line on what to do, and "suggest a trip" as a secondary button. This brings back a welcome paragraph, which the hint-text pass had removed.
+- Place search: the results float in a bounded dropdown, with a spinner while searching, arrow keys, Enter and Escape. The duplicate "Bloomington, CA" was two Nominatim results 0.4 miles apart. The server now drops results with the same name and state within about 15 miles. 2 server tests, the first seen failing. Same-name towns far apart in one state are still both listed with identical labels; I didn't add a county.
+- e2e: the harness now uses a 1280x900 viewport, because the 800 px default now gets the phone layout. Tests open the ⋯ menu and the driving section where needed. A new phone-width test was written after the fix, so it never failed.
+- Checked in the browser pane at 1024 px and 390 px: Bloomington -> Chicago, keyboard pick, the budget pill, the menu.
+- web 112/112, server 49/49, e2e 6/6, lint clean.
