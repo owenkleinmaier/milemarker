@@ -147,3 +147,9 @@
 - e2e: the harness now uses a 1280x900 viewport, because the 800 px default now gets the phone layout. Tests open the ⋯ menu and the driving section where needed. A new phone-width test was written after the fix, so it never failed.
 - Checked in the browser pane at 1024 px and 390 px: Bloomington -> Chicago, keyboard pick, the budget pill, the menu.
 - web 112/112, server 49/49, e2e 6/6, lint clean.
+
+## scrolling (your request)
+- Desktop (over 860 px): the header stays put and the editor and the results each scroll on their own. Scrolling the editor no longer moves the header or the itinerary. Thin scrollbars and `overscroll-behavior: contain` stop a pane from scrolling the page at its end. Phone width keeps normal page scrolling, with the header now sticky.
+- Checked in the browser pane at 1280x800: with the editor scrolled 335 px, the page scrolled 0 and the header and results stayed in place. At 390 px the page scrolls, the header stays on top, and the page is still 390 px wide.
+- e2e: the first run timed out in `page.goto` during harness setup, before any test step ran, while the machine's load average was about 11. The next two full runs passed (52 s, then 17.7 s). Logged, not changed.
+- web 112/112, e2e 6/6, lint clean.

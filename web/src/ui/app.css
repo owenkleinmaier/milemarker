@@ -276,11 +276,36 @@ button.icon-only {
 
 .results {
   min-width: 0;
-  position: sticky;
-  top: 0;
-  max-height: 100vh;
-  overflow-y: auto;
-  padding-bottom: 20px;
+}
+
+/* desktop: the header stays put and each side scrolls on its own */
+@media (min-width: 861px) {
+  #app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .layout {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .editor-pane,
+  .results {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--highlight) transparent;
+  }
+
+  .editor-pane {
+    padding-right: 8px;
+  }
 }
 
 .output {
@@ -593,9 +618,10 @@ button.icon-only {
     display: none;
   }
 
-  .results {
-    position: static;
-    max-height: none;
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
   }
 }
 
