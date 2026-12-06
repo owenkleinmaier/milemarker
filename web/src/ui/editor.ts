@@ -16,6 +16,23 @@ function field(label: string, input: HTMLElement): HTMLElement {
   return h("label", { class: "field" }, h("span", {}, label), input);
 }
 
+// remembered across re-renders so a section doesn't snap shut on every change
+const openSections = new Set<string>();
+
+function section(title: string, ...children: HTMLElement[]): HTMLElement {
+  const details = h(
+    "details",
+    { class: "card section", open: openSections.has(title), "data-testid": `section-${title}` },
+    h("summary", {}, h("h2", {}, title), icon.chevron(15)),
+    ...children,
+  );
+  details.addEventListener("toggle", () => {
+    if (details.open) openSections.add(title);
+    else openSections.delete(title);
+  });
+  return details;
+}
+
 export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement {
   const { changed, restructured } = actions;
 
@@ -76,40 +93,6 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
     "section",
     { class: "card" },
     h("h2", {}, "trip"),
-    field(
-      "name",
-      text(
-        draft.name,
-        (v) => {
-          draft.name = v;
-        },
-        { "data-testid": "trip-name" },
-      ),
-    ),
-    h(
-      "div",
-      { class: "row" },
-      field(
-        "start date",
-        date(
-          draft.startDate,
-          (v) => {
-            draft.startDate = v ?? "";
-          },
-          { "data-testid": "start-date" },
-        ),
-      ),
-      field(
-        "arrive by",
-        date(
-          draft.arriveBy,
-          (v) => {
-            draft.arriveBy = v;
-          },
-          { "data-testid": "arrive-by" },
-        ),
-      ),
-    ),
     placePicker({
       label: "start",
       testId: "start-place",
@@ -138,11 +121,69 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
             changed();
           },
         }),
+    h(
+      "div",
+      { class: "row" },
+      field(
+        "start date",
+        date(
+          draft.startDate,
+          (v) => {
+            draft.startDate = v ?? "";
+          },
+          { "data-testid": "start-date" },
+        ),
+      ),
+      field(
+        "arrive by",
+        date(
+          draft.arriveBy,
+          (v) => {
+            draft.arriveBy = v;
+          },
+          { "data-testid": "arrive-by" },
+        ),
+      ),
+    ),
+    field(
+      "name",
+      text(
+        draft.name,
+        (v) => {
+          draft.name = v;
+        },
+        { "data-testid": "trip-name" },
+      ),
+    ),
+  );
+
+  const drivingSection = section(
+    "driving",
+    field(
+      "max driving per day (h)",
+      num(
+        rules.maxDriveHoursPerDay,
+        (n) => {
+          rules.maxDriveHoursPerDay = n ?? 0;
+        },
+        { min: 1, "data-testid": "max-drive" },
+      ),
+    ),
+    field(
+      "max drive on a stop day (h)",
+      num(
+        rules.shortHopHours,
+        (n) => {
+          rules.shortHopHours = n ?? 0;
+        },
+        { min: 0 },
+      ),
+    ),
   );
 
   const gasField =
     costs.gasPrice === "live"
-      ? field("gas $/gal", h("input", { type: "text", value: "live, by state", disabled: true }))
+      ? field("gas $/gal", h("input", { type: "text", value: "by state", disabled: true }))
       : field(
           "gas $/gal",
           num(
@@ -154,34 +195,8 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
           ),
         );
 
-  const rulesCard = h(
-    "section",
-    { class: "card" },
-    h("h2", {}, "rules + costs"),
-    h(
-      "div",
-      { class: "row" },
-      field(
-        "max drive h/day",
-        num(
-          rules.maxDriveHoursPerDay,
-          (n) => {
-            rules.maxDriveHoursPerDay = n ?? 0;
-          },
-          { min: 1, "data-testid": "max-drive" },
-        ),
-      ),
-      field(
-        "short hop h",
-        num(
-          rules.shortHopHours,
-          (n) => {
-            rules.shortHopHours = n ?? 0;
-          },
-          { min: 0 },
-        ),
-      ),
-    ),
+  const costsSection = section(
+    "costs",
     h(
       "div",
       { class: "row" },
@@ -230,18 +245,14 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
         ),
       ),
     ),
-    h(
-      "div",
-      { class: "row" },
-      gasField,
-      check(
-        "live gas prices",
-        costs.gasPrice === "live",
-        (on) => {
-          costs.gasPrice = on ? "live" : 3.5;
-        },
-        "live-gas",
-      ),
+    gasField,
+    check(
+      "use today's gas price in each state",
+      costs.gasPrice === "live",
+      (on) => {
+        costs.gasPrice = on ? "live" : 3.5;
+      },
+      "live-gas",
     ),
   );
 
@@ -357,18 +368,19 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
       ),
     );
 
-  const modeButton = (mode: Draft["orderMode"]) =>
+  const modeButton = (mode: Draft["orderMode"], text: string, title: string) =>
     h(
       "button",
       {
         class: draft.orderMode === mode ? "toggle active" : "toggle",
         "data-testid": `order-${mode}`,
+        title,
         onclick: () => {
           draft.orderMode = mode;
           restructured();
         },
       },
-      mode,
+      text,
     );
 
   const ready = Boolean(draft.start && (draft.loop || draft.end));
@@ -379,7 +391,12 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
       "div",
       { class: "stops-head" },
       h("h2", {}, "stops"),
-      h("div", { class: "toggles" }, modeButton("manual"), modeButton("optimized")),
+      h(
+        "div",
+        { class: "toggles" },
+        modeButton("manual", "my order", "Visit stops in the order listed"),
+        modeButton("optimized", "shortest", "Reorder stops for the least driving"),
+      ),
     ),
     h("ol", { class: "stops" }, draft.stops.map(stopCard)),
     placePicker({
@@ -403,5 +420,5 @@ export function renderEditor(draft: Draft, actions: EditorActions): HTMLElement 
     ),
   );
 
-  return h("div", { class: "editor" }, tripCard, rulesCard, stopsCard);
+  return h("div", { class: "editor" }, tripCard, stopsCard, drivingSection, costsSection);
 }
