@@ -8,6 +8,7 @@ from .states import state_code
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 DAY = 86_400
+NEAR_DEGREES = 0.25  # about 15 miles; closer results with the same label are the same town
 
 
 def parse_results(items: list[dict[str, Any]]) -> list[Place]:
@@ -20,8 +21,19 @@ def parse_results(items: list[dict[str, Any]]) -> list[Place]:
         if state is None:
             continue
         name = item.get("name") or str(item.get("display_name", "")).split(",")[0]
-        places.append(Place(name=name, lat=float(item["lat"]), lon=float(item["lon"]), state=state))
+        place = Place(name=name, lat=float(item["lat"]), lon=float(item["lon"]), state=state)
+        if not any(same_town(place, p) for p in places):
+            places.append(place)
     return places
+
+
+def same_town(a: Place, b: Place) -> bool:
+    return (
+        a.name == b.name
+        and a.state == b.state
+        and abs(a.lat - b.lat) < NEAR_DEGREES
+        and abs(a.lon - b.lon) < NEAR_DEGREES
+    )
 
 
 class Geocoder:

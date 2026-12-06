@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from milemarker_server.cache import RateLimiter
-from milemarker_server.geocode import Geocoder
+from milemarker_server.geocode import Geocoder, parse_results
 from milemarker_server.main import Services, create_app
 from milemarker_server.models import UpstreamError
 
@@ -87,3 +87,25 @@ def test_geocode_endpoint_needs_a_query(http, clock):
     res = make_client(http, clock).get("/api/geocode", params={"q": " "})
     assert res.status_code == 400
     assert "error" in res.json()
+
+
+def item(name: str, lat: float, lon: float, state: str = "California") -> dict:
+    return {"name": name, "lat": str(lat), "lon": str(lon), "address": {"state": state}}
+
+
+def test_near_duplicates_with_the_same_label_are_dropped():
+    places = parse_results(
+        [
+            item("Bloomington", 34.0592, -117.4030),
+            item("Bloomington", 34.0637, -117.3958),
+            item("Bloomington", 39.1670, -86.5343, "Indiana"),
+        ]
+    )
+    assert [(p.name, p.state) for p in places] == [("Bloomington", "CA"), ("Bloomington", "IN")]
+
+
+def test_same_name_far_apart_in_one_state_is_kept():
+    places = parse_results(
+        [item("Springfield", 37.2, -93.3, "Missouri"), item("Springfield", 39.9, -91.6, "Missouri")]
+    )
+    assert len(places) == 2
