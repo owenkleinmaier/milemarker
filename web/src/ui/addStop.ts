@@ -3,6 +3,7 @@ import { addStopRequest, type Candidate, candidatePlans } from "../core/addStop.
 import { daysBetween } from "../core/dates.ts";
 import type { DriveTable, DriveTimeProvider } from "../core/drive.ts";
 import { prettyDate } from "../core/format.ts";
+import type { Plan } from "../core/plan.ts";
 import type { Rejection, SuggestedStop } from "../core/suggestLoop.ts";
 import type { Trip } from "../core/types.ts";
 import { h } from "./dom.ts";
@@ -10,11 +11,12 @@ import { icon } from "./icons.ts";
 
 export function renderAddStop(opts: {
   trip: Trip;
-  currentEnd?: string;
+  plan: Plan | null;
   provider: DriveTimeProvider;
   onAdd: (trip: Trip, stop: SuggestedStop) => void;
 }): HTMLElement {
   let trip = opts.trip;
+  let plan = opts.plan;
   let table: DriveTable | undefined;
   let remaining: SuggestedStop[] = [];
   let rejected: Rejection[] = [];
@@ -48,7 +50,7 @@ export function renderAddStop(opts: {
 
   const render = () => {
     if (!table) return;
-    const endBefore = trip.stops.length === opts.trip.stops.length ? opts.currentEnd : undefined;
+    const endBefore = plan?.schedule?.endDate;
     list.replaceChildren(
       ...added.map((name) => h("li", { class: "muted" }, `${name} · added`)),
       ...candidatePlans(trip, remaining, table).map((c) =>
@@ -65,6 +67,7 @@ export function renderAddStop(opts: {
                 "data-testid": "candidate-add",
                 onclick: () => {
                   trip = c.trip;
+                  plan = c.plan;
                   added.push(c.stop.name);
                   remaining = remaining.filter((s) => s !== c.stop);
                   opts.onAdd(trip, c.stop);
@@ -91,7 +94,7 @@ export function renderAddStop(opts: {
     button.disabled = true;
     status.replaceChildren(h("span", { class: "spinner" }), "asking for stops...");
     try {
-      const res = await api.suggest(addStopRequest(trip, interests.value.trim(), opts.currentEnd));
+      const res = await api.suggest(addStopRequest(trip, plan, interests.value.trim()));
       const places = [trip.start, ...trip.stops.map((s) => s.place), trip.end];
       table = await opts.provider.table([...places, ...res.accepted.map((s) => s.place)]);
       remaining = res.accepted;

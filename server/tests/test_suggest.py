@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from milemarker_server.cache import RateLimiter
 from milemarker_server.geocode import Geocoder
 from milemarker_server.main import Services, create_app
-from milemarker_server.models import Place, UpstreamError
+from milemarker_server.models import NoRoom, Place, UpstreamError
 from milemarker_server.suggest import SuggestRequest, build_prompt, check_stops, propose_stops
 
 SEATTLE = Place(name="Seattle", lat=47.6038, lon=-122.33, state="WA")
@@ -40,6 +40,7 @@ def request(**overrides: Any) -> SuggestRequest:
         "startDate": "2027-06-01",
         "endDate": "2027-06-21",
         "maxDriveHoursPerDay": 8,
+        "baseline": {"days": 6, "cost": 1000, "dayCost": 165},
     }
     return SuggestRequest(**{**base, **overrides})
 
@@ -92,7 +93,9 @@ def test_banff_is_outside_us_even_with_a_us_state(geocoder):
 
 
 def test_far_stop_on_short_trip_is_too_far(geocoder):
-    req = request(end=SEATTLE, endDate="2027-06-04")
+    req = request(
+        end=SEATTLE, endDate="2027-06-04", baseline={"days": 1, "cost": 0, "dayCost": 165}
+    )
     stops = [
         *FIVE_PARKS[:2],
         {"name": "Acadia National Park", "state": "ME", "days": 1, "reason": "x"},
@@ -110,9 +113,10 @@ def test_duplicate_kept_once(geocoder):
     assert [r.code for r in result.rejected] == ["duplicate"]
 
 
-def test_zero_days_is_rejected(geocoder):
+def test_zero_days_becomes_one_day(geocoder):
     result = run_check([*FIVE_PARKS[:3], {**FIVE_PARKS[4], "days": 0}], geocoder)
-    assert [r.code for r in result.rejected] == ["bad-days"]
+    assert result.rejected == []
+    assert result.accepted[3].days == 1
 
 
 def test_malformed_answer_is_retried_once():
@@ -130,9 +134,50 @@ def test_malformed_twice_is_a_clear_error():
     assert len(llm.prompts) == 2
 
 
-def test_too_few_stops_counts_as_malformed():
+def test_more_stops_than_room_counts_as_malformed():
+    tight = request(endDate="2027-06-08")
     with pytest.raises(UpstreamError):
-        asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:2]}), request()))
+        asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:3]}), tight))
+
+
+def test_room_is_dates_minus_the_drive():
+    prompt = build_prompt(request())
+    assert "at most 15 days" in prompt
+    assert "1 to 8 stops" in prompt
+
+
+def test_budget_shrinks_the_room():
+    prompt = build_prompt(request(budget=1400))
+    assert "at most 2 days" in prompt
+    assert "1 to 2 stops" in prompt
+    assert "$165" in prompt
+
+
+def test_no_room_in_the_dates_skips_the_model():
+    llm = FakeLLM({"stops": FIVE_PARKS})
+    with pytest.raises(NoRoom, match="6 of your 6 days"):
+        asyncio.run(propose_stops(llm, request(endDate="2027-06-06")))
+    assert llm.prompts == []
+
+
+def test_no_room_in_the_budget_says_so():
+    with pytest.raises(NoRoom, match="budget"):
+        asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS}), request(budget=1100)))
+
+
+def test_stop_days_are_trimmed_to_fit_the_room():
+    stops = [{**p, "days": 3} for p in FIVE_PARKS[:3]]
+    proposal = asyncio.run(propose_stops(FakeLLM({"stops": stops}), request(endDate="2027-06-11")))
+    assert [s.days for s in proposal.stops] == [1, 2, 2]
+
+
+def test_no_room_endpoint_is_a_clear_error(geocoder):
+    client = TestClient(
+        create_app(Services(geocoder=geocoder, proposer=FakeLLM({"stops": FIVE_PARKS})))
+    )
+    res = client.post("/api/suggest", json=request(endDate="2027-06-06").model_dump(mode="json"))
+    assert res.status_code == 422
+    assert "no room" in res.json()["error"]
 
 
 def test_previous_round_is_in_the_prompt():
@@ -199,7 +244,7 @@ def test_add_mode_prompt_lists_the_trip_and_asks_for_1_to_3():
     prompt = build_prompt(add_request())
     assert "Olympic National Park (2 days)" in prompt
     assert "1 to 3 new stops" in prompt
-    assert "3 to 8" in build_prompt(request())
+    assert "1 to 8" in build_prompt(request())
 
 
 def test_add_mode_takes_a_single_stop():
@@ -207,11 +252,11 @@ def test_add_mode_takes_a_single_stop():
     assert [s.name for s in proposal.stops] == ["Crater Lake National Park"]
 
 
-def test_add_mode_refuses_more_than_3_and_trip_mode_fewer_than_3():
+def test_add_mode_refuses_more_than_3_and_trip_mode_takes_one():
     with pytest.raises(UpstreamError):
         asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:4]}), add_request()))
-    with pytest.raises(UpstreamError):
-        asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:1]}), request()))
+    proposal = asyncio.run(propose_stops(FakeLLM({"stops": FIVE_PARKS[:1]}), request()))
+    assert len(proposal.stops) == 1
 
 
 def test_add_mode_rejects_a_stop_already_on_the_trip(geocoder):

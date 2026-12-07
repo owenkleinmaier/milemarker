@@ -159,3 +159,12 @@
 - `.results` is a flex column on desktop, and its children don't shrink, so the scrollable tab row can't get squashed.
 - Checked in the browser pane at 1600x900: calendar, budget and map are all 1128 px wide, the map ends 20 px above the window bottom with tiles filling it, and calendar cells are 99 px tall.
 - e2e 6/6, lint clean.
+
+## suggest: faster and better (your request)
+- Cause: a new trip always asked for 3 to 8 stops, whatever the dates. Indianapolis to Austin in 4 days at 6 h/day has no spare day, so every round failed: 3 one-day stops (5 days late), then 0-day stops that got rejected, then the first answer again. Each round was a model call plus place lookups at one per second.
+- The browser now sends a baseline with each suggest request: the trip's days and cost without new stops, and lodging plus food for one more day. The server works out the room (spare days, capped by budget). With no room it answers at once with the reason and never calls the model (422). Otherwise it asks for 1 to min(8, room) stops (3 when adding) and tells the model the room.
+- Stops with 0 days become 1 day instead of being rejected. If the days add up to more than the room, the longest stops lose days until they fit. The `bad-days` reject code is gone.
+- Rounds dropped from 3 to 2. The dialog shows one card with the best plan and a fits/problems pill; earlier tries are folded away.
+- The add-a-stop dialog sends the current plan as its baseline and updates it after each add.
+- Tests first: 8 new or changed server tests and 3 web tests, failing before the change. Server 55/55, web 113/113, e2e 6/6, lint clean.
+- Checked in the browser pane against the real model. Indianapolis to Austin, Jun 1-4, $750: the no-room message came back in 0.6 s. Jun 1-10, $2000: 4 stops that fit on the first try in 16 s.

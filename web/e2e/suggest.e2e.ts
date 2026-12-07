@@ -67,8 +67,9 @@ test("suggest a trip in the modal, then it opens in the plan", async () => {
   const rejected = await page.$eval('[data-testid="suggest-rejected"]', (e) => e.textContent);
   expect(rejected).toContain("outside the US");
   const status = await page.$eval('[data-testid="suggest-status"]', (e) => e.textContent);
-  expect(status).toContain("1 round");
+  expect(status).toContain("fits");
   expect(suggestBodies).toHaveLength(1);
+  expect(suggestBodies[0]).toHaveProperty("baseline.dayCost", 165);
 
   await page.click('[data-testid="open-in-editor"]');
   await page.waitForSelector('[data-testid="suggest-modal"]', { hidden: true });

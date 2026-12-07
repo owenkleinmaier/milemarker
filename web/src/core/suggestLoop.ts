@@ -3,7 +3,7 @@ import type { DriveTimeProvider } from "./drive.ts";
 import { type Plan, planTrip } from "./plan.ts";
 import type { Issue, Place, Trip } from "./types.ts";
 
-export const MAX_ROUNDS = 3;
+export const MAX_ROUNDS = 2;
 
 export type SuggestForm = {
   interests: string;
@@ -20,7 +20,19 @@ export type SuggestedStop = ProposedStop & { place: Place };
 export type Rejection = { name: string; state: string; reason: string; code: string; why: string };
 export type SuggestResponse = { accepted: SuggestedStop[]; rejected: Rejection[] };
 
+// the trip without new stops, so the server knows how much room is left for them
+export type Baseline = { days: number; cost: number; dayCost: number };
+
+export function baselineOf(trip: Trip, plan: Plan | null): Baseline {
+  return {
+    days: plan?.schedule?.days.length ?? 1,
+    cost: plan?.budget?.total ?? 0,
+    dayCost: trip.costs.lodgingPerNight + trip.costs.foodPerDay,
+  };
+}
+
 export type SuggestApiRequest = SuggestForm & {
+  baseline: Baseline;
   previous?: { stops: ProposedStop[]; problems: string[] };
   existing?: { name: string; place: Place; days: number }[];
 };
@@ -89,9 +101,13 @@ export async function runSuggest(
 ): Promise<{ rounds: Round[]; best: Round }> {
   const rounds: Round[] = [];
   let previous: SuggestApiRequest["previous"];
+  const empty = draftTripFromSuggestion(form, []);
+  const baseline = baselineOf(empty, planTrip(empty, await provider.table([form.start, form.end])));
 
   for (let n = 1; n <= MAX_ROUNDS; n++) {
-    const response = await client(previous ? { ...form, previous } : form);
+    const response = await client(
+      previous ? { ...form, baseline, previous } : { ...form, baseline },
+    );
     const trip = draftTripFromSuggestion(form, response.accepted);
     const table = await provider.table([trip.start, ...trip.stops.map((s) => s.place), trip.end]);
     const plan = planTrip(trip, table);

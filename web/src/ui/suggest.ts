@@ -1,6 +1,6 @@
 import { api } from "../api/client.ts";
 import type { DriveTimeProvider } from "../core/drive.ts";
-import { prettyDate } from "../core/format.ts";
+import { plural, prettyDate } from "../core/format.ts";
 import { MAX_ROUNDS, type Round, runSuggest, type SuggestForm } from "../core/suggestLoop.ts";
 import type { Place, Trip } from "../core/types.ts";
 import { h, optionalNumber } from "./dom.ts";
@@ -87,7 +87,7 @@ export function renderSuggest(opts: {
     return out;
   };
 
-  const roundView = (r: Round, isBest: boolean, open?: () => void) => {
+  const roundView = (r: Round, open?: () => void) => {
     const errors = r.plan.issues.filter((i) => i.level === "error");
     const end = r.plan.schedule?.endDate;
     return h(
@@ -96,7 +96,17 @@ export function renderSuggest(opts: {
       h(
         "div",
         { class: "stops-head" },
-        h("h2", {}, `round ${r.round} of ${MAX_ROUNDS}`),
+        h(
+          "span",
+          {},
+          `${plural(r.response.accepted.length, "stop")} · ${plural(r.plan.schedule?.days.length ?? 0, "day")}`,
+          end ? ` · arrives ${prettyDate(end)} ` : " ",
+          h(
+            "span",
+            { class: `status ${errors.length ? "error" : "good"}` },
+            errors.length ? plural(errors.length, "problem") : "fits",
+          ),
+        ),
         open
           ? h(
               "button",
@@ -104,14 +114,6 @@ export function renderSuggest(opts: {
               "open in editor",
             )
           : null,
-      ),
-      h(
-        "p",
-        { class: "muted small" },
-        `${r.response.accepted.length} stops, ${r.plan.schedule?.days.length ?? 0} days`,
-        end ? `, ends ${prettyDate(end)}` : "",
-        errors.length ? ` · ${errors.length} problem${errors.length > 1 ? "s" : ""}` : " · fits",
-        isBest && errors.length ? " · closest plan" : "",
       ),
       h(
         "ul",
@@ -147,31 +149,31 @@ export function renderSuggest(opts: {
     }
     button.disabled = true;
     roundsBox.replaceChildren();
-    const working = (n: number) =>
-      status.replaceChildren(
-        h("span", { class: "spinner" }),
-        `asking for stops, round ${n} of ${MAX_ROUNDS}...`,
-      );
-    working(1);
+    const working = (text: string) => status.replaceChildren(h("span", { class: "spinner" }), text);
+    working("finding stops...");
     try {
       const out = await runSuggest(req, api.suggest, opts.provider(), (r) => {
-        roundsBox.append(roundView(r, false));
-        if (r.round < MAX_ROUNDS) working(r.round + 1);
+        if (r.round < MAX_ROUNDS) working("that didn't fit, adjusting the stops...");
       });
       const fits = out.best.plan.issues.every((i) => i.level !== "error");
       status.replaceChildren(
-        fits
-          ? `Found a plan that fits in ${out.rounds.length} round${out.rounds.length > 1 ? "s" : ""}.`
-          : `No round fit after ${MAX_ROUNDS} tries. Showing the closest plan and its problems.`,
+        fits ? "This plan fits." : "Closest plan. You can fix the rest in the editor.",
       );
+      const earlier = out.rounds.filter((r) => r !== out.best);
       roundsBox.replaceChildren(
-        ...out.rounds.map((r) =>
-          roundView(
-            r,
-            r === out.best,
-            r === out.best ? () => opts.openInEditor(r.trip) : undefined,
-          ),
-        ),
+        roundView(out.best, () => opts.openInEditor(out.best.trip)),
+        earlier.length
+          ? h(
+              "details",
+              { class: "earlier" },
+              h(
+                "summary",
+                { class: "muted small" },
+                `${earlier.length} earlier ${earlier.length === 1 ? "try" : "tries"}`,
+              ),
+              ...earlier.map((r) => roundView(r)),
+            )
+          : "",
       );
     } catch (e) {
       status.replaceChildren(h("span", { class: "rejected" }, (e as Error).message));

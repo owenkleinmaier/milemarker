@@ -10,7 +10,7 @@ from .cache import RateLimiter
 from .config import load_settings
 from .gas import GasPrices, StatePrice
 from .geocode import Geocoder
-from .models import Place, PointsRequest, UpstreamError
+from .models import NoRoom, Place, PointsRequest, UpstreamError
 from .osrm import Router
 from .suggest import StopProposer, SuggestRequest, SuggestResult, check_stops, propose_stops
 
@@ -41,6 +41,10 @@ def create_app(services: Services) -> FastAPI:
     @app.exception_handler(BadRequest)
     async def bad_request(_: Request, e: BadRequest) -> JSONResponse:
         return JSONResponse({"error": str(e)}, status_code=400)
+
+    @app.exception_handler(NoRoom)
+    async def no_room(_: Request, e: NoRoom) -> JSONResponse:
+        return JSONResponse({"error": str(e)}, status_code=422)
 
     @app.exception_handler(NotConfigured)
     async def not_configured(_: Request, e: NotConfigured) -> JSONResponse:

@@ -2,7 +2,7 @@ import { addDays } from "./dates.ts";
 import type { DriveTable } from "./drive.ts";
 import { routeHours } from "./order.ts";
 import { type Plan, planTrip } from "./plan.ts";
-import type { SuggestApiRequest, SuggestedStop } from "./suggestLoop.ts";
+import { baselineOf, type SuggestApiRequest, type SuggestedStop } from "./suggestLoop.ts";
 import type { Stop, Trip } from "./types.ts";
 
 export type Candidate = { stop: SuggestedStop; trip: Trip; plan: Plan };
@@ -11,17 +11,19 @@ const EXTRA_DAYS = 7;
 
 export function addStopRequest(
   trip: Trip,
+  plan: Plan | null,
   interests: string,
-  currentEnd?: string,
 ): SuggestApiRequest {
+  const currentEnd = plan?.schedule?.endDate ?? trip.startDate;
   const req: SuggestApiRequest = {
     interests,
     start: trip.start,
     end: trip.end,
     startDate: trip.startDate,
-    endDate: trip.arriveBy ?? addDays(currentEnd ?? trip.startDate, EXTRA_DAYS),
+    endDate: trip.arriveBy ?? addDays(currentEnd, EXTRA_DAYS),
     maxDriveHoursPerDay: trip.rules.maxDriveHoursPerDay,
     existing: trip.stops.map((s) => ({ name: s.place.name, place: s.place, days: s.days })),
+    baseline: baselineOf(trip, plan),
   };
   if (trip.budget !== undefined) req.budget = trip.budget;
   return req;

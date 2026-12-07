@@ -5,6 +5,10 @@ class UpstreamError(Exception):
     """An outside service failed; the message is safe to show the user."""
 
 
+class NoRoom(Exception):
+    """The trip has no spare days or money for stops; the message says which."""
+
+
 class Place(BaseModel):
     name: str
     lat: float

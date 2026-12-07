@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal, Protocol
 from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from .geocode import Geocoder
-from .models import Place, UpstreamError
+from .models import NoRoom, Place, UpstreamError
 from .states import state_code
 
 ROAD_FACTOR = 1.3
@@ -35,6 +35,14 @@ class Previous(BaseModel):
     problems: list[Annotated[str, Field(max_length=500)]] = Field(max_length=20)
 
 
+class Baseline(BaseModel):
+    """The trip as it is now, without new stops: its length, cost, and what one more day costs."""
+
+    days: int = Field(ge=1, le=400)
+    cost: float = Field(ge=0)
+    dayCost: float = Field(gt=0)
+
+
 class SuggestRequest(BaseModel):
     interests: str = Field(min_length=1, max_length=500)
     start: Place
@@ -43,6 +51,7 @@ class SuggestRequest(BaseModel):
     endDate: date
     maxDriveHoursPerDay: float = Field(gt=0, le=16)
     budget: float | None = None
+    baseline: Baseline
     previous: Previous | None = None
     existing: list[ExistingStop] | None = Field(default=None, max_length=20)
 
@@ -55,9 +64,22 @@ class SuggestRequest(BaseModel):
     def trip_days(self) -> int:
         return (self.endDate - self.startDate).days + 1
 
+    def date_room(self) -> int:
+        return self.trip_days() - self.baseline.days
+
+    def money_room(self) -> int | None:
+        if self.budget is None:
+            return None
+        return math.floor((self.budget - self.baseline.cost) / self.baseline.dayCost)
+
+    def room(self) -> int:
+        """Whole days left for stops, after the drive and within the budget."""
+        money = self.money_room()
+        return self.date_room() if money is None else min(self.date_room(), money)
+
     def stop_range(self) -> tuple[int, int]:
-        """A new trip gets 3 to 8 stops; adding to an existing trip gets 1 to 3."""
-        return (1, 3) if self.existing is not None else (3, 8)
+        """Up to 8 stops for a new trip, 3 when adding, and never more than the room."""
+        return 1, min(3 if self.existing is not None else 8, self.room())
 
 
 class Accepted(BaseModel):
@@ -68,7 +90,7 @@ class Accepted(BaseModel):
     place: Place
 
 
-RejectCode = Literal["not-found", "outside-us", "duplicate", "bad-days", "too-far"]
+RejectCode = Literal["not-found", "outside-us", "duplicate", "too-far"]
 
 
 class Rejected(BaseModel):
@@ -116,7 +138,8 @@ SYSTEM_PROMPT = (
     "traveler's interests and fitting the dates and daily driving limit. "
     f"Answer only by calling the {TOOL_NAME} tool. "
     "Only propose real places in the 50 US states or DC, give each a two-letter state code, "
-    "and leave enough days for driving between stops. Don't include the start or end city."
+    "and give each stop at least 1 day. Stops off the direct route add driving days, so when "
+    "there is little room stay close to it. Don't include the start or end city."
 )
 
 
@@ -130,6 +153,16 @@ def build_prompt(req: SuggestRequest) -> str:
     ]
     if req.budget is not None:
         lines.append(f"Budget: ${req.budget:,.0f}")
+    b = req.baseline
+    lines.append(
+        f"Room for stops: at most {req.room()} days in total. The drive alone takes "
+        f"{b.days} of the {req.trip_days()} days"
+        + (
+            f" and costs about ${b.cost:,.0f}; each stop day adds about ${b.dayCost:,.0f}."
+            if req.budget is not None
+            else "."
+        )
+    )
     lo, hi = req.stop_range()
     if req.existing is not None:
         stops = ", ".join(f"{s.name} ({s.days} days)" for s in req.existing) or "none yet"
@@ -151,7 +184,35 @@ def build_prompt(req: SuggestRequest) -> str:
     return "\n".join(lines)
 
 
+def no_room_message(req: SuggestRequest) -> str:
+    b = req.baseline
+    if req.date_room() < 1:
+        return (
+            f"There's no room for stops: the trip already takes {b.days} of your "
+            f"{req.trip_days()} days at {req.maxDriveHoursPerDay:g} h of driving a day. "
+            "Pick a later end date or drive longer each day."
+        )
+    return (
+        f"There's no room for stops in the budget: the trip already costs about "
+        f"${b.cost:,.0f} of your ${req.budget:,.0f}, and a stop day adds about "
+        f"${b.dayCost:,.0f}. Raise the budget to fit stops."
+    )
+
+
+def fit_to_room(stops: list[ProposedStop], room: int) -> None:
+    """Every stop gets at least 1 day; the longest stops give up days until the total fits."""
+    for s in stops:
+        s.days = max(1, s.days)
+    while sum(s.days for s in stops) > room:
+        longest = max(stops, key=lambda s: s.days)
+        if longest.days == 1:
+            break
+        longest.days -= 1
+
+
 async def propose_stops(llm: StopProposer, req: SuggestRequest) -> Proposal:
+    if req.room() < 1:
+        raise NoRoom(no_room_message(req))
     prompt = build_prompt(req)
     lo, hi = req.stop_range()
     error = ""
@@ -168,6 +229,7 @@ async def propose_stops(llm: StopProposer, req: SuggestRequest) -> Proposal:
             error = "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors())
             continue
         if lo <= len(proposal.stops) <= hi:
+            fit_to_room(proposal.stops, req.room())
             return proposal
         error = f"{len(proposal.stops)} stops, needed {lo} to {hi}"
     raise UpstreamError("The suggestion model returned malformed stops twice. Try again.")
@@ -204,9 +266,6 @@ async def check_stops(proposal: Proposal, req: SuggestRequest, geocoder: Geocode
             reject(stop, "duplicate", f"{stop.name} is already on the trip.")
             continue
         seen.add(key)
-        if stop.days < 1:
-            reject(stop, "bad-days", f"{stop.name} needs at least 1 day.")
-            continue
         state = state_code(stop.state)
         if state is None:
             reject(stop, "outside-us", f"{stop.name} is outside the US ({stop.state}).")

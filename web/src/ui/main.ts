@@ -163,7 +163,7 @@ function showAddStop() {
     "suggest a stop",
     renderAddStop({
       trip,
-      currentEnd: state.plan?.schedule?.endDate,
+      plan: state.plan,
       provider: state.provider,
       onAdd: (next) => {
         state.draft = fromTrip(next);

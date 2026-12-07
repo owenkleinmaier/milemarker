@@ -773,10 +773,21 @@ textarea:focus {
   color: var(--text-2);
 }
 
-.rounds {
+.rounds,
+.earlier[open] {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.round .stops-head {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.earlier > summary {
+  cursor: pointer;
 }
 
 .modal {

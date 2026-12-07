@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { StraightLineProvider } from "../src/core/drive.ts";
+import { planTrip } from "../src/core/plan.ts";
 import {
   draftTripFromSuggestion,
   runSuggest,
@@ -69,13 +70,26 @@ describe("suggest loop", () => {
     expect(out.best.round).toBe(2);
   });
 
-  test("an LLM that never fixes the problem stops at 3 rounds with the closest plan", async () => {
+  test("an LLM that never fixes the problem stops at 2 rounds with the closest plan", async () => {
     const { calls, client } = fakeClient([answer(5), answer(4), answer(6)]);
     const out = await runSuggest(form(), client, provider);
-    expect(calls).toHaveLength(3);
-    expect(out.rounds).toHaveLength(3);
+    expect(calls).toHaveLength(2);
+    expect(out.rounds).toHaveLength(2);
     expect(out.best.round).toBe(2);
     expect(out.best.plan.issues.some((i) => i.code === "late")).toBe(true);
+  });
+
+  test("every request carries the no-stop baseline", async () => {
+    const { calls, client } = fakeClient([answer(6), answer(1)]);
+    await runSuggest(form({ budget: 3000 }), client, provider);
+    const empty = draftTripFromSuggestion(form(), []);
+    const plan = planTrip(empty, await provider.table([seattle, austin]));
+    const expected = {
+      days: plan.schedule?.days.length,
+      cost: plan.budget?.total,
+      dayCost: 165,
+    };
+    expect(calls.map((c) => c.baseline)).toEqual([expected, expected]);
   });
 
   test("draft trip is optimized and arrives by the end date", () => {

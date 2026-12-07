@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import { addStopRequest, candidatePlans, withStop } from "../src/core/addStop.ts";
+import { addDays } from "../src/core/dates.ts";
 import { StraightLineProvider } from "../src/core/drive.ts";
+import { planTrip } from "../src/core/plan.ts";
 import type { SuggestedStop } from "../src/core/suggestLoop.ts";
 import type { Place, Trip } from "../src/core/types.ts";
 
@@ -63,7 +65,9 @@ describe("adding a suggested stop", () => {
   });
 
   test("the request sends the current stops and finishes by arrive-by", () => {
-    const req = addStopRequest(base({ arriveBy: "2027-06-20", budget: 3000 }), "hot springs");
+    const trip = base({ arriveBy: "2027-06-20", budget: 3000 });
+    const plan = planTrip(trip, table);
+    const req = addStopRequest(trip, plan, "hot springs");
     expect(req).toMatchObject({
       interests: "hot springs",
       start: seattle,
@@ -73,11 +77,18 @@ describe("adding a suggested stop", () => {
       maxDriveHoursPerDay: 8,
       budget: 3000,
       existing: [{ name: "Yosemite", place: yosemite, days: 2 }],
+      baseline: {
+        days: plan.schedule?.days.length,
+        cost: plan.budget?.total,
+        dayCost: 165,
+      },
     });
   });
 
   test("without arrive-by it allows a week past the current end", () => {
-    expect(addStopRequest(base(), "x", "2027-06-10").endDate).toBe("2027-06-17");
+    const plan = planTrip(base(), table);
+    const end = plan.schedule?.endDate ?? "";
+    expect(addStopRequest(base(), plan, "x").endDate).toBe(addDays(end, 7));
   });
 });
 
