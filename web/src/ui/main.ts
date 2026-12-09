@@ -3,6 +3,7 @@ import "./app.css";
 import { ApiProvider } from "../api/apiProvider.ts";
 import { api } from "../api/client.ts";
 import { type DriveTable, type DriveTimeProvider, StraightLineProvider } from "../core/drive.ts";
+import { googleMapsUrl, MAX_GOOGLE_STOPS } from "../core/googleMaps.ts";
 import { exportFileName, exportTrip, importTrip } from "../core/io.ts";
 import { type Plan, planTrip } from "../core/plan.ts";
 import { tripSummary } from "../core/summary.ts";
@@ -99,6 +100,20 @@ function exportCurrent() {
   const a = h("a", { href: url, download: exportFileName(trip) });
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function openInGoogleMaps() {
+  const trip = toTrip(state.draft);
+  if (!trip) return setFlash("Pick a start and end before opening the route.");
+  const stops = (state.plan?.stops ?? trip.stops).map((s) => s.place);
+  const url = googleMapsUrl(trip.start, stops, trip.end);
+  if (!url) {
+    return setFlash(
+      `Google Maps takes at most ${MAX_GOOGLE_STOPS} stops in one link, and this trip has ${stops.length}.`,
+    );
+  }
+  setFlash("");
+  window.open(url, "_blank", "noopener");
 }
 
 const fileInput = h("input", {
@@ -198,6 +213,7 @@ menu.append(
     menuItem("new", icon.new(), "new trip", () => loadTrip(emptyDraft())),
     menuItem("import", icon.import(), "import", () => fileInput.click()),
     menuItem("export", icon.export(), "export", exportCurrent),
+    menuItem("google-maps", icon.map(), "open in google maps", openInGoogleMaps),
   ),
 );
 document.addEventListener("click", (e) => {

@@ -168,3 +168,11 @@
 - The add-a-stop dialog sends the current plan as its baseline and updates it after each add.
 - Tests first: 8 new or changed server tests and 3 web tests, failing before the change. Server 55/55, web 113/113, e2e 6/6, lint clean.
 - Checked in the browser pane against the real model. Indianapolis to Austin, Jun 1-4, $750: the no-room message came back in 0.6 s. Jun 1-10, $2000: 4 stops that fit on the first try in 16 s.
+
+## open in google maps (your request)
+- New ⋯ menu item, **open in google maps**: one Google Maps directions link (`maps/dir/?api=1`) with the start, the stops in planned order (so **shortest** is followed) and the end, by coordinates, driving. Built in `core/googleMaps.ts`, with no new dependency and no server change.
+- Google's URL docs: at most 9 waypoints (3 in mobile browsers) and 2,048 characters. Over 9 stops, the menu shows a message instead of a cut-down route. The 3-stop mobile browser limit isn't handled.
+- Apple Maps and Waze were left out: their links take one destination, not a whole trip.
+- Tests first: 4 unit tests and 1 e2e test (with `window.open` stubbed), both seen failing. Menu labels no longer wrap.
+- Opened a generated link in the browser pane: Google routed Seattle, Crater Lake, Yosemite, Austin (46 h). Google labels coordinates with the nearest business, such as "Jelbax, 909 5th Ave" for Seattle.
+- web 117/117, server 55/55, e2e 7/7, lint clean.

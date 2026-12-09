@@ -738,6 +738,7 @@ details.section[open] > summary .icon {
 
 .menu-items button {
   justify-content: flex-start;
+  white-space: nowrap;
   border: none;
   background: none;
   padding: 7px 10px;

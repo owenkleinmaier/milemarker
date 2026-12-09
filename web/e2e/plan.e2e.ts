@@ -76,6 +76,26 @@ test("export then import gives the same trip", async () => {
   expect(await dayTexts(page)).toEqual(before);
 });
 
+test("open in google maps sends the whole route in order", async () => {
+  const { page } = h;
+  await buildTrip();
+  await page.evaluate(() => {
+    (window as unknown as { opened: string[] }).opened = [];
+    window.open = (url) => {
+      (window as unknown as { opened: string[] }).opened.push(String(url));
+      return null;
+    };
+  });
+  await page.click('[data-testid="menu"]');
+  await page.click('[data-testid="google-maps"]');
+  const opened = await page.evaluate(() => (window as unknown as { opened: string[] }).opened);
+  expect(opened).toHaveLength(1);
+  const p = new URL(opened[0] ?? "").searchParams;
+  expect(p.get("origin")).toBe("47.6062,-122.3321");
+  expect(p.get("destination")).toBe("30.2672,-97.7431");
+  expect(p.get("waypoints")?.split("|")).toHaveLength(2);
+});
+
 test("trips are saved and can be opened again, also after a reload", async () => {
   const { page } = h;
   await buildTrip();

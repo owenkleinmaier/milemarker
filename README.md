@@ -66,7 +66,7 @@ Live upstream tests are opt-in: `cd server && uv run pytest -m live`.
 
 1. `npm run server` and `npm run dev`, open http://localhost:5173. Under 860 px wide, a plan / itinerary switch swaps between the editor and the results.
 2. **import** (in the ⋯ menu) `examples/worked-example.milemarker.json`. The day list shows 13 days ending Jun 13, with the error pinned on top: one day late, remove 1 stop day or raise max driving to 8 hours. Open **driving**, set max driving per day to 8, and the error clears.
-3. **import** `examples/pacific-coast.milemarker.json`. Drive times come from OSRM (a notice appears if the server falls back to straight-line). Check the calendar (colored by stop, drive days hatched), the map (numbered markers, road route) and the budget.
+3. **import** `examples/pacific-coast.milemarker.json`. Drive times come from OSRM (a notice appears if the server falls back to straight-line). Check the calendar (colored by stop, drive days hatched), the map (numbered markers, road route) and the budget. **open in google maps** (⋯ menu) opens the whole route in Google Maps, up to 9 stops.
 4. Click **shortest** on the stops card. The order and total drive hours change; any date window it breaks shows as a warning.
 5. Open **costs** and tick **use today's gas price in each state**. The budget re-prices each leg by its starting state, and the budget tab shows the price per gallon for each leg.
 6. **import** `examples/impossible.milemarker.json`: late, over budget and a date-window warning at once.
