@@ -71,7 +71,8 @@ Live upstream tests are opt-in: `cd server && uv run pytest -m live`.
 5. Open **costs** and tick **use today's gas price in each state**. The budget re-prices each leg by its starting state, and the budget tab shows the price per gallon for each leg.
 6. **import** `examples/impossible.milemarker.json`: late, over budget and a date-window warning at once.
 7. **export**, **new trip**, then **import** the exported file. Same trip back.
-8. **suggest a trip** in the header: "national parks and big trees", Seattle to Austin, Jun 1 to Jun 21, 7 h/day. Watch the rounds, accepted stops with reasons, rejections with why, then **open in editor**.
+8. **suggest a trip** in the header: "national parks and big trees", Seattle to Austin, Jun 1 to Jun 21, 7 h/day. The server first works out how many spare days (and budget) the trip has, then asks for stops that fit. You get one plan with a fits / problems tag, each stop's reason, any rejected stop with why, and **open in editor**. If one try doesn't fit, it tries once more and folds the first try away.
+   Then try Seattle to Austin, Jun 1 to Jun 5: it answers right away that there's no room for stops, without calling the model.
 9. On that trip, **suggest a stop** in the stops card: "a hot spring". Each suggestion shows whether the trip still fits; **add** one.
 10. **trips** in the header lists every trip you've worked on. Open the Pacific coast one again; reload the page and you're still on it.
 
