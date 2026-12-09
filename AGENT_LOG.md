@@ -186,3 +186,9 @@
 - The "mm" in the logo mark touched the sign's edges in DM Sans, so it is now 11 px and semibold.
 - Checked in headless screenshots at 1280x800 (welcome, days, calendar, budget, suggest dialog, the impossible example's errors) and at 390x844.
 - web 117/117, server 55/55, e2e 7/7, lint clean. No test depended on the font.
+
+## font: Instrument Sans (your request)
+- Switched `--font` from DM Sans to Instrument Sans (the font on your site). The type scale from the DM Sans change stays.
+- Instrument Sans has a narrow space and the middle dot sits off-center, so "10 days · arrives" read as "10 days·arrives". Body text gets `word-spacing: 0.12em`. The title slide also has en spaces around its two dots.
+- Checked in headless screenshots at 1280x800 (days, calendar, budget, suggest dialog, the impossible example's errors) and at 390x844.
+- web 117/117, server 55/55, e2e 7/7, lint clean.

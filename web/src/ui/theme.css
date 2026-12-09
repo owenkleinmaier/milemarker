@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&display=swap");
 
 :root {
   --base: #262523;
@@ -19,7 +19,7 @@
   --stop-5: color-mix(in srgb, var(--lime) 55%, var(--deep));
   --stop-6: color-mix(in srgb, var(--cyan) 55%, var(--deep));
 
-  --font: "DM Sans", system-ui, sans-serif;
+  --font: "Instrument Sans", system-ui, sans-serif;
   --radius: 6px;
   --ease: 160ms ease;
 }

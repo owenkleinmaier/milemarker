@@ -8,6 +8,7 @@ body {
   color: var(--text);
   font: 14px / 1.5 var(--font);
   font-variant-numeric: tabular-nums;
+  word-spacing: 0.12em;
 }
 
 h1,
