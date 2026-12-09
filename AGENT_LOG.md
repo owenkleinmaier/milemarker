@@ -178,3 +178,11 @@
 - web 117/117, server 55/55, e2e 7/7, lint clean.
 - Switched from coordinates to "name, state" (your call), since Google labeled coordinates with the nearest business, such as "Jelbax, 909 5th Ave" for Seattle. Tests changed first and seen failing. In the browser pane Google now shows Seattle, Washington, Crater Lake National Park, Yosemite National Park, Austin, Texas (43 h). A small or ambiguous place name could match the wrong place in Google.
 - web 117/117, server 55/55, e2e 7/7, lint clean.
+
+## font: DM Sans (your request)
+- Compared the app in JetBrains Mono, IBM Plex Mono, Recursive, Instrument Sans, Bricolage Grotesque, DM Sans and Space Grotesk, by injecting CSS into headless screenshots without code changes. You picked DM Sans.
+- `theme.css` loads DM Sans (Google Fonts, the same way JetBrains Mono was loaded) and `--font` uses it. Numbers use `tabular-nums` everywhere so hours, miles and money still line up.
+- The type scale moved up about 1 px because a sans reads smaller than mono at the same size: body 13 to 14 px, small text and labels 11 to 12, headings 12 to 13, the summary line 14 to 15, the logo 18 to 19, the welcome heading 16 to 20, and calendar cell labels 10 to 11.
+- The "mm" in the logo mark touched the sign's edges in DM Sans, so it is now 11 px and semibold.
+- Checked in headless screenshots at 1280x800 (welcome, days, calendar, budget, suggest dialog, the impossible example's errors) and at 390x844.
+- web 117/117, server 55/55, e2e 7/7, lint clean. No test depended on the font.

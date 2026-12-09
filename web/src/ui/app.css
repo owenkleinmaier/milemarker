@@ -6,7 +6,8 @@ body {
   margin: 0;
   background: var(--base);
   color: var(--text);
-  font: 13px / 1.5 var(--font);
+  font: 14px / 1.5 var(--font);
+  font-variant-numeric: tabular-nums;
 }
 
 h1,
@@ -17,19 +18,19 @@ h3 {
 }
 
 h1 {
-  font-size: 16px;
+  font-size: 18px;
   color: var(--sage);
 }
 
 h2 {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-2);
   text-transform: lowercase;
   margin-bottom: 10px;
 }
 
 h3 {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-2);
   margin: 12px 0 6px;
 }
@@ -97,7 +98,7 @@ input[type="date"] {
 }
 
 .small {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .num {
@@ -165,7 +166,7 @@ input[type="date"] {
 }
 
 .field > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-2);
 }
 
@@ -333,7 +334,7 @@ button.icon-only {
   align-items: center;
   gap: 8px 16px;
   padding: 10px 0 14px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .summary:empty {
@@ -401,7 +402,7 @@ button.icon-only {
 }
 
 .issue .tag {
-  font-size: 11px;
+  font-size: 12px;
   min-width: 56px;
 }
 
@@ -479,7 +480,7 @@ button.icon-only {
 }
 
 .wd {
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 
@@ -516,7 +517,7 @@ button.icon-only {
 }
 
 .cell-label {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
@@ -645,7 +646,7 @@ button.icon-only {
   }
 
   .logo {
-    font-size: 16px;
+    font-size: 17px;
   }
 
   .wide {
@@ -881,7 +882,7 @@ textarea:focus {
 
 .welcome h2 {
   margin: 10px 0 6px;
-  font-size: 16px;
+  font-size: 20px;
   color: var(--text);
 }
 
@@ -902,9 +903,9 @@ textarea:focus {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 19px;
   color: var(--text);
-  letter-spacing: -0.3px;
+  letter-spacing: -0.4px;
 }
 
 .logo-mark {
