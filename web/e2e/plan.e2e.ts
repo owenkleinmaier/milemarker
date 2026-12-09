@@ -91,8 +91,8 @@ test("open in google maps sends the whole route in order", async () => {
   const opened = await page.evaluate(() => (window as unknown as { opened: string[] }).opened);
   expect(opened).toHaveLength(1);
   const p = new URL(opened[0] ?? "").searchParams;
-  expect(p.get("origin")).toBe("47.6062,-122.3321");
-  expect(p.get("destination")).toBe("30.2672,-97.7431");
+  expect(p.get("origin")).toBe("Seattle, WA");
+  expect(p.get("destination")).toBe("Austin, TX");
   expect(p.get("waypoints")?.split("|")).toHaveLength(2);
 });
 

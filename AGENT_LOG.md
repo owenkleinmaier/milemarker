@@ -176,3 +176,5 @@
 - Tests first: 4 unit tests and 1 e2e test (with `window.open` stubbed), both seen failing. Menu labels no longer wrap.
 - Opened a generated link in the browser pane: Google routed Seattle, Crater Lake, Yosemite, Austin (46 h). Google labels coordinates with the nearest business, such as "Jelbax, 909 5th Ave" for Seattle.
 - web 117/117, server 55/55, e2e 7/7, lint clean.
+- Switched from coordinates to "name, state" (your call), since Google labeled coordinates with the nearest business, such as "Jelbax, 909 5th Ave" for Seattle. Tests changed first and seen failing. In the browser pane Google now shows Seattle, Washington, Crater Lake National Park, Yosemite National Park, Austin, Texas (43 h). A small or ambiguous place name could match the wrong place in Google.
+- web 117/117, server 55/55, e2e 7/7, lint clean.

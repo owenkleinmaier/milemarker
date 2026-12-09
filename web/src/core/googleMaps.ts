@@ -3,7 +3,7 @@ import type { Place } from "./types.ts";
 // google maps links take at most 9 waypoints (3 in mobile browsers)
 export const MAX_GOOGLE_STOPS = 9;
 
-const point = (p: Place) => `${p.lat},${p.lon}`;
+const point = (p: Place) => `${p.name}, ${p.state}`;
 
 export function googleMapsUrl(start: Place, stops: Place[], end: Place): string | null {
   if (stops.length > MAX_GOOGLE_STOPS) return null;
