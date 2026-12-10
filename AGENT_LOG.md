@@ -192,3 +192,7 @@
 - Instrument Sans has a narrow space and the middle dot sits off-center, so "10 days · arrives" read as "10 days·arrives". Body text gets `word-spacing: 0.12em`. The title slide also has en spaces around its two dots.
 - Checked in headless screenshots at 1280x800 (days, calendar, budget, suggest dialog, the impossible example's errors) and at 390x844.
 - web 117/117, server 55/55, e2e 7/7, lint clean.
+
+## readme: demo video (your request)
+- Added the Google Drive demo video link under the intro. Made the EIA mention a link.
+- Checked the scripts, example files, `.env.example` and the files it names against the repo. They match.

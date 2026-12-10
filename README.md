@@ -4,6 +4,8 @@ Plan US road trips around constraints. Give it stops, days at each, and a max dr
 
 All planning (dates, schedule, validation, budget, stop order, import/export) is pure TypeScript in `web/src/core`. The Python server is a thin gateway that holds API keys and talks to Nominatim, OSRM, EIA and Anthropic.
 
+Demo video: [app_demo.mp4 on Google Drive](https://drive.google.com/file/d/1GF7FmGuKdPKiEvp0aJPOrpGRHJ0srNcK/view?usp=sharing)
+
 ## setup
 
 Needs Node 24+ and [uv](https://docs.astral.sh/uv/).
@@ -12,7 +14,7 @@ Needs Node 24+ and [uv](https://docs.astral.sh/uv/).
 cp .env.example .env
 ```
 
-Put `ANTHROPIC_API_KEY` (suggest mode) and `EIA_API_KEY` (live gas prices, free at eia.gov/opendata) in `.env`. Everything else works without them.
+Put `ANTHROPIC_API_KEY` (suggest mode) and `EIA_API_KEY` (live gas prices, free at [eia.gov/opendata](https://www.eia.gov/opendata/)) in `.env`. Everything else works without them.
 
 ```bash
 npm --prefix web install
