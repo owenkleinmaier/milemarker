@@ -1,4 +1,0 @@
-# notebook
-
-## YYYY-MM-DD
-
